@@ -35,7 +35,7 @@
 
   const STARTERS = ['kairo', 'godefroy', 'kage', 'leo'];
   // Invités : ils n'apparaissent pas dans l'Histoire et sont jouables dès le départ, sur toutes les sauvegardes
-  const GUESTS = ['napoleon', 'zeus', 'rouge'];
+  const GUESTS = ['napoleon', 'zeus', 'rouge', 'cobalt', 'mygale', 'einstein'];
   const START_STAGES = ['temple', 'chateau', 'bambous', 'dojo'];
 
   function newSaveData(name) {

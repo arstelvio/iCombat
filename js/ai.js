@@ -187,7 +187,9 @@
         const left = o.move.frames - o.mf;
         if (o.mf > last && left > 10 && dist < 220 && Math.random() < P.punish * 0.25) return this.attack(f, o, dist, true);
       }
-      if ((o.state === 'stun' || (o.state === 'getup' && o.st > 10)) && dist < 260 && Math.random() < P.punish * 0.3) return this.attack(f, o, dist, true);
+      // adversaire emballé dans une toile : on en profite
+      const caught = b.entities.some((e) => e.isCocoon && !e.dead && e.owner === f && e.target === o);
+      if ((o.state === 'stun' || caught || (o.state === 'getup' && o.st > 10)) && dist < 260 && Math.random() < (caught ? 0.5 : P.punish * 0.3)) return this.attack(f, o, dist, true);
 
       if (this.t < this.nextThink) {
         // Mouvement maintenu

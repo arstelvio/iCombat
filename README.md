@@ -1,6 +1,6 @@
 # ⚔️ Choc des Légendes — version iPhone
 
-Jeu de combat **en 2D aux graphismes 3D** : 20 combattants, 10 arènes, mode Histoire, Arcade, Survie, Entraînement.
+Jeu de combat **en 2D aux graphismes 3D** : 23 combattants, 10 arènes, mode Histoire, Arcade, Survie, Entraînement.
 Cette version se joue **sans installation** : pas d'App Store, pas de Mac, pas de compte Apple,
 pas de limite de 7 jours.
 
@@ -12,11 +12,16 @@ pas de limite de 7 jours.
 
 Jouables tout de suite, sans rien débloquer :
 
-- **🎩 Napoléon** — sabre d'officier, pistolet, grenadiers de la Vieille Garde et, en Ultime, la Grande Batterie de canons.
-- **🌩️ Zeus** — le roi de l'Olympe lance la foudre, se protège avec son égide et déchaîne l'orage.
-- **🩸 Rouge Immortel** — un mercenaire masqué et bavard, à deux lames : ses blessures se referment toutes seules.
+- **🤖 Cobalt** — un inventeur dans une armure volante bleu nuit : rayons d'énergie tirés des gants, réacteurs
+  dans les bottes, mini-missiles et, en Ultime, le Rayon du Cœur.
+- **🕷️ Mygale** — une trapéziste-araignée : boules de toile, balancier au bout d'un fil et filet géant qui
+  emprisonne l'adversaire dans un cocon avant de le ramener jusqu'à elle.
+- **🧪 Einstein** — le célèbre savant se bat à la craie : la formule E = mc², une horloge qui ralentit le temps,
+  une pluie de formules et, en Ultime, la Vitesse de la Lumière.
 
-Napoléon et le Rouge Immortel sont les deux **champions** du jeu : un peu plus forts que tous les autres.
+Ils rejoignent les invités précédents, **🎩 Napoléon**, **🌩️ Zeus** et **🩸 Rouge Immortel**. Les 23 combattants
+sont maintenant tous à égalité : dans les simulations (l'ordinateur contre lui-même), chacun gagne environ un
+combat sur deux.
 
 ## 🌐 Nouveau : jouer en ligne
 

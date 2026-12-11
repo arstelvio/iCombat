@@ -125,6 +125,10 @@
   FX.slashArc = function (x, y, dir, r, a0, a1, color, width, life) {
     add({ t: 'arc', x, y, size: r, a0, a1, dir, color: color || '#ffffff', width: width || 10, life: life || 8, add: true });
   };
+  // Fil de toile tendu entre deux points
+  FX.webLine = function (x1, y1, x2, y2, life, zl) {
+    add({ t: 'web', x: x1, y: y1, x2, y2, color: '#ffffff', life: life || 8, zl: zl || 0 });
+  };
   FX.speedLine = function (x, y, len, color) {
     add({ t: 'line', x, y, vx: 0, vy: 0, len, color: color || '#fff', life: 8, add: true });
   };
@@ -271,6 +275,14 @@
           ctx.strokeStyle = '#fff'; ctx.lineWidth = p.width * 0.35 * k;
           ctx.beginPath(); ctx.arc(0, 0, p.size, p.a0, p.a1, p.a1 < p.a0); ctx.stroke();
           ctx.restore();
+          break;
+        }
+        case 'web': {
+          ctx.globalAlpha = Math.min(1, k * 2);
+          ctx.strokeStyle = 'rgba(255,255,255,0.35)'; ctx.lineWidth = 6; ctx.lineCap = 'round';
+          ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(p.x2, p.y2); ctx.stroke();
+          ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2.2;
+          ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(p.x2, p.y2); ctx.stroke();
           break;
         }
         case 'line': {

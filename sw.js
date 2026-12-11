@@ -7,7 +7,7 @@
  * se remplit au fil des chargements.
  */
 'use strict';
-const VERSION = '16cfe7e92114';
+const VERSION = 'bc1a6429a5f0';
 const ASSETS = [
   "./",
   "css/style.css",

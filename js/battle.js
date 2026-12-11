@@ -650,6 +650,7 @@
       const hh = Object.assign({}, h);
       if (h.spike && !t.onGround) { hh.kb = [h.kb[0], 14]; hh.kd = true; }
       t.enterHit(hh, dir, Math.round(stun));
+      if (h.fxHit) h.fxHit(a, t, this, Math.round(stun));
       if (hh.kd && t.onGround === false) t.kdOnLand = true;
       const hs = h.hitstop || 7;
       t.hitstop = hs; if (!isProj) a.hitstop = hs;

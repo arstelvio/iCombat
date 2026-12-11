@@ -316,7 +316,7 @@
       const opps = U.shuffle(pool).slice(0, 7);
       opps.push('omega');
       const stages = opps.map((id) => {
-        const map = { kairo: 'temple', zarkan: 'temple', aldaron: 'academie', godefroy: 'chateau', kage: 'bambous', takeda: 'dojo', cassius: 'forge', leo: 'academie', mordrak: 'ruines', kael: 'vaisseau', noctis: 'vaisseau', malvar: 'vaisseau', tk7: 'vaisseau', pyrodrake: 'volcan', lumi: 'ruines', psykron: 'ruines', napoleon: 'chateau', zeus: 'ruines', rouge: 'vaisseau', omega: 'neant' };
+        const map = { kairo: 'temple', zarkan: 'temple', aldaron: 'academie', godefroy: 'chateau', kage: 'bambous', takeda: 'dojo', cassius: 'forge', leo: 'academie', mordrak: 'ruines', kael: 'vaisseau', noctis: 'vaisseau', malvar: 'vaisseau', tk7: 'vaisseau', pyrodrake: 'volcan', lumi: 'ruines', psykron: 'ruines', napoleon: 'chateau', zeus: 'ruines', rouge: 'vaisseau', cobalt: 'vaisseau', mygale: 'bambous', einstein: 'academie', omega: 'neant' };
         return map[id] || 'temple';
       });
       return { char, costume, diff, opps, stages, idx: 0, score: 0, continues: 0, total: 0 };

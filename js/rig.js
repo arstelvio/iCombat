@@ -252,7 +252,7 @@
       const top = c.top || skin, pants = c.bottom || top;
       const metal = c.metal || top;
       const armCol = L.armorLimbs ? metal : (L.trooperLimbs ? '#1b1b20' : (L.armSkin ? skin : (c.sleeve || top)));
-      const legCol = L.armorLimbs ? (c.metal2 || metal) : (L.trooperLimbs ? '#1b1b20' : pants);
+      const legCol = L.armorLimbs ? (c.legs || c.metal2 || metal) : (L.trooperLimbs ? '#1b1b20' : pants);
       const W = d.tTop, D = Math.max(16, d.tTop * 0.58), hipD = Math.max(14, d.tBot * 0.6);
       const shZ = this.shZ = W * 0.5 + d.armW * 0.2, hipZ = d.tBot * 0.27;
       const sc = L.scale || 1;
@@ -328,6 +328,37 @@
           const a = rnd() * PI * 2, y = tH * (0.1 + rnd() * 0.85);
           this.part(twist, G.sphere(1.3), '#ffffff', Math.cos(a) * D * 0.53, y, Math.sin(a) * W * 0.5, { mat: this.glowMat('#ffffff', 0.9) });
         }
+      } else if (chest === 'armor') {
+        // armure d'inventeur : plastron argenté, abdominaux articulés et cœur d'énergie lumineux
+        const plate = c.accent || '#c8d0da', core = c.core || '#5fe8ff';
+        this.part(twist, G.ell(D * 0.36, tH * 0.25, W * 0.44), plate, D * 0.2, tH * 0.75, 0);
+        for (let i = 0; i < 3; i++) this.part(twist, G.box(3, tH * 0.08, W * (0.34 - i * 0.04)), U.shade(metal, 0.22), D * 0.48, tH * (0.44 - i * 0.12), 0, { plain: true });
+        this.part(twist, G.cyl(6.5, 6.5, 3, 14), U.shade(plate, -0.25), D * 0.53 + 2.5, tH * 0.74, 0, { rz: PI / 2 });
+        this.core = this.part(twist, G.sphere(5.2), core, D * 0.53 + 4.5, tH * 0.74, 0, { mat: this.glowMat(core, 0.9, true) });
+        this.part(twist, G.sphere(3.2), '#ffffff', D * 0.53 + 4.6, tH * 0.74, 0, { mat: this.glowMat('#ffffff', 1) });
+      } else if (chest === 'spider') {
+        // emblème d'araignée sur la poitrine (corps et huit pattes qui épousent le buste)
+        const em = c.accent || '#ffcf3a';
+        const fx = (y, z) => D * 0.5 * Math.sqrt(Math.max(0.12, 1 - (z / (W * 0.55)) ** 2)) * (y > tH * 0.86 ? 0.92 : 1) + 1.2;
+        const P = (y, z) => [fx(y, z), y, z];
+        const y0 = tH * 0.72;
+        this.part(twist, G.ell(2, 5, 3.6), em, fx(y0 + 3, 0), y0 + 3, 0, { plain: true });
+        this.part(twist, G.ell(2.2, 7, 5), em, fx(y0 - 8, 0), y0 - 8, 0, { plain: true });
+        for (const s of [1, -1]) {
+          [[0.75, 1], [0.25, 0.6], [-0.25, -0.6], [-0.75, -1]].forEach(([a, b]) => {
+            const k = [0, y0 + 2 + a * 9, s * 9.5], e = [0, k[1] + b * 6, s * 14];
+            this.between(twist, P(y0 + 2, s * 2.5), P(k[1], k[2]), 0.9, em, { plain: true });
+            this.between(twist, P(k[1], k[2]), P(e[1], e[2]), 0.8, em, { plain: true });
+          });
+        }
+      } else if (chest === 'suit') {
+        // veste de professeur : chemise blanche, cravate et revers
+        const tie = c.tie || '#7a2a2a';
+        this.part(twist, G.ell(D * 0.2, tH * 0.3, W * 0.21), c.inner || '#f4f1e8', D * 0.38, tH * 0.78, 0, { plain: true });
+        this.part(twist, G.box(3, 5, 6), tie, D * 0.56, tH * 0.94, 0, { plain: true });
+        this.part(twist, G.box(2.6, tH * 0.32, 5), tie, D * 0.57, tH * 0.74, 0, { plain: true, rz: -0.08 });
+        for (const s of [1, -1]) this.between(twist, [D * 0.5, tH * 0.99, s * W * 0.25], [D * 0.55, tH * 0.48, s * W * 0.03], 2.3, U.shade(top, -0.25), { plain: true });
+        for (let i = 0; i < 2; i++) this.part(twist, G.sphere(1.6), U.shade(top, -0.4), D * 0.55, tH * (0.38 - i * 0.16), W * 0.05, { plain: true });
       }
       if (c.belt) {
         this.part(body, G.taper(hipD * 0.5 + 1.6, d.tBot * 0.48 + 1.6, hipD * 0.5 + 1.6, d.tBot * 0.47 + 1.6, 9), c.belt, 0, tH * 0.1, 0);
@@ -336,7 +367,7 @@
 
       // ---------------------------------------------------------- cou et tête
       const neckR = Math.max(4, d.armW * 0.48) * (d.neck > 12 ? 1.3 : 1);
-      this.between(twist, [0, tH - 3, 0], [0, tH + d.neck + d.head * 0.3, 0], neckR, creature || L.head === 'psy' || L.head === 'cat' ? skin : (L.head === 'ninja' || L.head === 'merc' ? (c.mask || top) : skin));
+      this.between(twist, [0, tH - 3, 0], [0, tH + d.neck + d.head * 0.3, 0], neckR, creature || L.head === 'psy' || L.head === 'cat' ? skin : (L.head === 'ninja' || L.head === 'merc' || L.head === 'spider' ? (c.mask || top) : skin));
       const headG = this.headG = grp(twist, 0, tH, 0);
       const head = this.head = grp(headG, 0, d.neck + d.head * 0.85, 0);
       this.buildHead(head, d.head, c, skin);
@@ -404,6 +435,12 @@
         if (c.gloves) this.part(fore, G.capsule(aw * 0.5, d.farm * 0.26), c.gloves, 0, -d.farm * 0.76, 0);
         const hand = grp(fore, 0, -d.farm, 0);
         this.part(hand, G.sphere(d.armW * 0.62), c.gloves || (L.trooperLimbs ? '#1b1b20' : skin), 0, 0, 0);
+        // paume lumineuse (gants à énergie)
+        if (L.palmGlow) {
+          const pc = c.core || '#5fe8ff';
+          this.part(hand, G.sphere(d.armW * 0.3), pc, 0, -d.armW * 0.36, 0, { mat: this.glowMat('#ffffff', 1) });
+          this.part(hand, G.sphere(d.armW * 0.62), pc, 0, -d.armW * 0.36, 0, { mat: this.glowMat(pc, 0.45, true) });
+        }
         this.arms.push({ upper, fore, hand });
       }
 
@@ -426,6 +463,14 @@
           this.part(shin, G.capsule(lw * 0.54, d.shin * 0.3), top, 0, -d.shin * 0.38, 0);
         }
         this.part(shin, G.ell(lw * 0.95, lw * 0.44, lw * 0.56), bootCol, lw * 0.45, -d.shin + lw * 0.08, 0);
+        // réacteurs sous les bottes : flammes visibles en vol
+        if (L.jets) {
+          const jet = grp(shin, lw * 0.2, -d.shin - lw * 0.25, 0);
+          this.part(jet, G.cone(lw * 0.42, lw * 2.4, 8), '#ff7a1a', 0, -lw * 1.1, 0, { mat: this.glowMat('#ff7a1a', 0.75, true), rz: PI });
+          this.part(jet, G.cone(lw * 0.24, lw * 1.5, 8), '#fff2c0', 0, -lw * 0.7, 0, { mat: this.glowMat('#fff2c0', 0.95), rz: PI });
+          jet.visible = false;
+          (this.jets = this.jets || []).push(jet);
+        }
         if (L.holsters) {
           this.part(thigh, G.box(7, 17, 5), '#2a2a30', 0, -d.thigh * 0.42, s * lw * 0.56);
           this.part(thigh, G.box(5, 7, 3.4), '#55585f', 1, -d.thigh * 0.42 + 11, s * lw * 0.6, { plain: true });
@@ -537,12 +582,34 @@
       } else if (style === 'cap' || style === 'topknot') {
         this.part(g, G.shell(r * 1.07, 0, PI * 2, 0, 1.5), col, 0, 0, 0, { rz: 0.42 });
         if (style === 'topknot') this.part(g, G.sphere(0.34 * r), col, -0.4 * r, 1.15 * r, 0);
+      } else if (style === 'wild') {
+        // crinière blanche en bataille : front dégarni, mèches folles sur les côtés et derrière
+        const rnd = U.seeded(1905);
+        for (let i = 0; i < 60 && g.children.length < 30; i++) {
+          const a = rnd() * PI * 2, e = -0.35 + rnd() * 1.15;
+          const v = [Math.cos(a) * Math.cos(e), Math.sin(e), Math.sin(a) * Math.cos(e)];
+          if (v[0] > 0.2 || (v[0] > -0.2 && v[1] > 0.75)) continue;
+          sp([v[0] - 0.25, v[1] + 0.12, v[2] * 1.25], 0.4 + rnd() * 0.14, 0.6 + rnd() * 0.45);
+        }
+        // touffes bouffantes au-dessus des oreilles et derrière la tête
+        [[-0.35, 0.2, 0.85], [-0.35, 0.2, -0.85], [-0.8, 0.35, 0.5], [-0.8, 0.35, -0.5], [-0.95, -0.05, 0], [-0.55, 0.75, 0]].forEach((v) => {
+          this.part(g, G.sphere(0.42 * r), col, v[0] * r, v[1] * r, v[2] * r);
+        });
+        this.part(g, G.shell(r * 1.06, 0, PI * 2, 0, 1.25), col, 0, 0, 0, { rz: 0.95 });
       } else if (style === 'golden') {
         [[0.2, 1, 0], [-0.25, 1, 0.35], [-0.25, 1, -0.35], [0.5, 1, 0.3], [0.5, 1, -0.3], [-0.6, 0.85, 0], [0, 0.85, 0.7], [0, 0.85, -0.7],
           [0.8, 0.9, 0], [-0.9, 0.4, 0.4], [-0.9, 0.4, -0.4]].forEach((v, i) => sp(v, 0.44, 1.75 - (i % 4) * 0.2));
         this.part(g, G.shell(r * 1.06, 0, PI * 2, 0, 1.3), col, 0, 0, 0, { rz: 0.3 });
       }
       return g;
+    }
+
+    // Queue de cheval qui flotte derrière la tête (animée comme un bandeau)
+    ponytail(hd, r, col) {
+      this.band = grp(hd, -0.92 * r, 0.42 * r, 0);
+      this.part(this.band, G.sphere(0.3 * r), col, 0, 0, 0);
+      this.part(this.band, G.capsule(0.27 * r, 0.75 * r), col, -0.36 * r, -0.42 * r, 0, { rz: -0.7 });
+      this.part(this.band, G.capsule(0.2 * r, 0.6 * r), col, -0.62 * r, -1.05 * r, 0, { rz: -0.25 });
     }
 
     buildHead(hd, r, c, skin) {
@@ -580,6 +647,16 @@
           this.part(hd, G.cone(0.62 * r, 2.3 * r, 8), c.beard || '#e8e8ee', 0.5 * r, -1.55 * r, 0, { rz: PI - 0.12 });
           this.part(hd, G.box(0.16 * r, 0.16 * r, 0.8 * r), c.beard || '#e8e8ee', 0.95 * r, -0.4 * r, 0, { plain: true });
         }
+        if (L.mustache) {
+          // moustache touffue sous le nez
+          const mc = c.mustache || c.hair || '#e8e8ee';
+          for (const sd of [1, -1]) {
+            const m = this.part(hd, G.ell(0.17 * r, 0.14 * r, 0.3 * r), mc, 0.93 * r, -0.36 * r, sd * 0.17 * r, { plain: true });
+            m.rotation.x = sd * 0.4;
+          }
+          if (this.mouth) this.mouth.position.y = -0.6 * r;
+        }
+        if (L.ponytail) this.ponytail(hd, r, c.ponytail || c.hair || '#ffcf3a');
         if (L.glasses) {
           for (const s of [1, -1]) this.part(hd, G.torus(0.3 * r, 0.045 * r), '#1b1b1b', 0.97 * r, 0.1 * r, s * 0.38 * r, { plain: true, ry: PI / 2 });
           this.part(hd, G.box(0.05 * r, 0.05 * r, 0.2 * r), '#1b1b1b', 1.0 * r, 0.12 * r, 0, { plain: true });
@@ -637,6 +714,39 @@
           this.part(hd, G.ell(0.12 * r, 0.42 * r, 0.42 * r), c.accent || '#d4a017', 0.92 * r, 0.9 * r, 0, { plain: true });
           this.part(hd, G.capsule(0.16 * r, 0.9 * r), '#c8202a', 0, 1.7 * r, 0.98 * r);
         }
+        return;
+      }
+      if (H === 'mecha') {
+        // casque d'armure : masque argenté, fentes des yeux lumineuses, crête et oreillettes
+        const m = c.helm || c.metal || '#2b55b8', plate = c.accent || '#c8d0da', ec = c.eye || '#5fe8ff';
+        this.part(hd, G.ell(1.08 * r, 1.12 * r, 1.04 * r), m, 0, 0.04 * r, 0);
+        this.part(hd, G.taper(0.9 * r, 0.88 * r, 1.04 * r, 1.0 * r, 0.7 * r), m, 0.02 * r, -0.62 * r, 0);
+        this.part(hd, G.ell(0.5 * r, 0.95 * r, 0.78 * r), plate, 0.66 * r, -0.12 * r, 0);
+        for (const s of [1, -1]) {
+          const e = this.part(hd, G.box(0.12 * r, 0.12 * r, 0.36 * r), ec, 1.1 * r, 0.16 * r, s * 0.3 * r, { mat: this.glowMat(ec, 1) });
+          e.rotation.x = s * 0.22;
+          this.part(hd, G.ell(0.1 * r, 0.24 * r, 0.42 * r), ec, 1.08 * r, 0.16 * r, s * 0.3 * r, { mat: this.glowMat(ec, 0.35, true) });
+        }
+        this.part(hd, G.box(0.08 * r, 0.06 * r, 0.42 * r), '#1a2233', 1.12 * r, -0.5 * r, 0, { plain: true });
+        this.part(hd, G.box(1.25 * r, 0.16 * r, 0.3 * r), plate, -0.05 * r, 1.1 * r, 0);
+        for (const s of [1, -1]) this.part(hd, G.cyl(0.3 * r, 0.3 * r, 0.16 * r, 12), plate, -0.05 * r, 0, s * 1.03 * r, { rx: PI / 2 });
+        return;
+      }
+      if (H === 'spider') {
+        // cagoule d'acrobate : quatre yeux ronds d'araignée sauteuse (deux grands, deux petits au-dessus)
+        const mask = c.mask || '#5b2a86', ec = c.eye || '#ffcf3a';
+        this.part(hd, G.sphere(r), mask, 0, 0, 0);
+        this.part(hd, G.ell(0.7 * r, 0.56 * r, 0.66 * r), mask, 0.26 * r, -0.44 * r, 0);
+        const X = new T3.Vector3(1, 0, 0);
+        [[0.86, 0.1, 0.4, 0.3], [0.86, 0.1, -0.4, 0.3], [0.66, 0.62, 0.42, 0.15], [0.66, 0.62, -0.42, 0.15]].forEach((e) => {
+          const n = new T3.Vector3(e[0], e[1], e[2]).normalize(), s = e[3];
+          const g = grp(hd, n.x * r, n.y * r, n.z * r);
+          g.quaternion.setFromUnitVectors(X, n);
+          this.part(g, G.ell(0.06 * r, s * r, s * r), '#0d0a14', 0, 0, 0, { plain: true });
+          this.part(g, G.ell(0.07 * r, s * 0.76 * r, s * 0.76 * r), ec, 0.012 * r, 0, 0, { mat: this.glowMat(ec, 1) });
+          this.part(g, G.sphere(s * 0.24 * r), '#ffffff', 0.05 * r, s * 0.3 * r, s * 0.22 * r, { mat: this.glowMat('#ffffff', 1) });
+        });
+        if (L.ponytail) this.ponytail(hd, r, c.ponytail || c.hair || '#ffcf3a');
         return;
       }
       if (H === 'merc') {
@@ -845,6 +955,10 @@
           }
           break;
         }
+        case 'chalk':
+          // bâton de craie de professeur
+          this.part(g, G.cyl(1.7, 1.7, len, 8), w.color || '#f6f4ee', 0, 3 - len / 2, 0);
+          break;
         case 'shield': {
           this.shield = grp(g);
           this.part(this.shield, G.cyl(27, 27, 5, 18), w.color || '#1f4fa8', 0, 6, -9, { rx: PI / 2 });
@@ -858,7 +972,7 @@
     // -------------------------------------------------------------- animation
     /**
      * Applique une pose. J : articulations calculées par solve().
-     * o : { time, flash, awakened, vx, weaponHidden, glow, mouth, aura (couleur ou null), auraK }
+     * o : { time, flash, awakened, vx, weaponHidden, glow, mouth, aura (couleur ou null), auraK, air (en vol) }
      */
     apply(p, J, o) {
       o = o || {};
@@ -917,6 +1031,11 @@
         }
       }
       if (this.core) this.core.scale.setScalar(1 + Math.sin(t * 4) * 0.2);
+      if (this.jets) for (let i = 0; i < this.jets.length; i++) {
+        const j = this.jets[i];
+        j.visible = !!o.air;
+        if (o.air) j.scale.set(1, 0.85 + Math.sin(t * 31 + i * 2) * 0.25, 1);
+      }
       if (this.mouth) this.mouth.scale.y = o.mouth === 'open' ? 3.2 : 1;
       if (this.jaw) this.jaw.rotation.z = o.mouth === 'open' ? -0.3 : 0;
       // Éveil : cheveux dorés et regard clair

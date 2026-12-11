@@ -48,6 +48,7 @@
       this.baseY = this.y;
       this.dead = false;
       this.unparryable = !!o.unparryable;
+      this.text = o.text || null;
     }
     hitbox() { return { x: this.x - this.w / 2, y: this.y - this.h / 2, w: this.w, h: this.h }; }
     update() {
@@ -97,6 +98,9 @@
         FX.ember(this.x - this.vx * 1.5, this.y + U.rand(-this.r * 0.4, this.r * 0.4), this.color, -this.vx * 0.05, U.rand(-0.5, 0.5), this.r * 0.45 * this.scale, 12);
       else if (k === 'bolt' || k === 'boulet') FX.smoke(this.x - this.vx, this.y, k === 'boulet' ? 7 : 4, '#888', 14, 0, -0.3);
       else if (k === 'foudre') FX.ember(this.x - this.vx * 1.5, this.y + U.rand(-8, 8), this.color, -this.vx * 0.05, U.rand(-1, 1), 5, 10);
+      else if (k === 'repulseur') FX.ember(this.x - this.vx * 1.2, this.y + U.rand(-6, 6), this.color, -this.vx * 0.05, U.rand(-0.5, 0.5), 6, 10);
+      else if (k === 'missile') { FX.smoke(this.x - this.vx * 1.5, this.y - this.vy * 1.5, 5, '#9a9aa4', 16, 0, -0.2); FX.ember(this.x - this.vx, this.y - this.vy, '#ff9a3c', 0, 0, 5, 6); }
+      else if (k === 'formule') FX.ember(this.x - this.vx * 2 + U.rand(-14, 14), this.y + U.rand(-10, 10), '#f4f8ff', -this.vx * 0.04, U.rand(0.2, 1), 2.5, 16);
       else if (k === 'snake') { /* rien */ }
       else if (k === 'wave') FX.dust(this.x, 0, this.dir, 1);
     }
@@ -145,6 +149,23 @@
     ctx.globalAlpha = a == null ? 1 : a;
     ctx.drawImage(FX.glowSprite(c), x - s / 2, y - s / 2, s, s);
     ctx.globalAlpha = 1;
+  }
+  // Toile d'araignée : n rayons et quelques anneaux (ellipse de rayons rx, ry)
+  function web(ctx, x, y, rx, ry, rot, n, rings) {
+    ctx.save(); ctx.translate(x, y); ctx.rotate(rot);
+    ctx.strokeStyle = 'rgba(255,255,255,0.95)'; ctx.lineWidth = 2; ctx.lineJoin = 'round';
+    ctx.beginPath();
+    for (let i = 0; i < n; i++) { const a = i * PI * 2 / n; ctx.moveTo(0, 0); ctx.lineTo(Math.cos(a) * rx, Math.sin(a) * ry); }
+    for (let j = 1; j <= rings; j++) {
+      const k = j / rings;
+      for (let i = 0; i <= n; i++) {
+        const a = i * PI * 2 / n, sag = i % 2 ? 0.9 : 1;
+        const px = Math.cos(a) * rx * k * sag, py = Math.sin(a) * ry * k * sag;
+        if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      }
+    }
+    ctx.stroke();
+    ctx.restore();
   }
   const DRAW = {
     ki(ctx, p, t) {
@@ -402,6 +423,74 @@
       glow(ctx, p.x, p.y, r * 2, '#ffffff', 0.9);
       ctx.globalCompositeOperation = 'source-over';
     },
+    // disque d'énergie tiré par les gants de Cobalt
+    repulseur(ctx, p) {
+      const r = p.r * p.scale;
+      ctx.globalCompositeOperation = 'lighter';
+      glow(ctx, p.x, p.y, r * 4.6, p.color, 0.8);
+      ctx.save(); ctx.translate(p.x, p.y); ctx.scale(0.42, 1);
+      ctx.strokeStyle = U.rgba(p.color, 0.95); ctx.lineWidth = 6;
+      ctx.beginPath(); ctx.arc(0, 0, r * 1.2, 0, PI * 2); ctx.stroke();
+      ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.arc(0, 0, r * 0.72, 0, PI * 2); ctx.stroke();
+      ctx.restore();
+      glow(ctx, p.x, p.y, r * 1.5, '#ffffff', 1);
+      ctx.globalCompositeOperation = 'source-over';
+    },
+    // mini-missile à tête chercheuse
+    missile(ctx, p) {
+      ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(Math.atan2(p.vy, p.vx));
+      ctx.globalCompositeOperation = 'lighter';
+      glow(ctx, -15, 0, 34, '#ff9a3c', 0.9);
+      glow(ctx, -12, 0, 14, '#fff2c0', 1);
+      ctx.globalCompositeOperation = 'source-over';
+      ctx.fillStyle = '#dfe4ea'; ctx.strokeStyle = '#160d1f'; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(13, 0); ctx.lineTo(5, -4); ctx.lineTo(-9, -4); ctx.lineTo(-9, 4); ctx.lineTo(5, 4); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = p.color;
+      ctx.beginPath(); ctx.moveTo(-5, -4); ctx.lineTo(-12, -9); ctx.lineTo(-12, 9); ctx.lineTo(-5, 4); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.restore();
+    },
+    // boule de toile : rayons et anneaux de fil blanc
+    toile(ctx, p) {
+      const r = p.r * p.scale;
+      ctx.globalCompositeOperation = 'lighter'; glow(ctx, p.x, p.y, r * 3, '#ffffff', 0.3); ctx.globalCompositeOperation = 'source-over';
+      web(ctx, p.x, p.y, r, r, p.spin * 0.15, 8, 3);
+    },
+    // grand filet : une toile entière lancée droit devant
+    filet(ctx, p) {
+      const s = p.scale;
+      ctx.globalCompositeOperation = 'lighter'; glow(ctx, p.x, p.y, p.h * 1.3 * s, '#ffffff', 0.35); ctx.globalCompositeOperation = 'source-over';
+      web(ctx, p.x, p.y, p.w * 0.45 * s, p.h * 0.5 * s, Math.sin(p.age * 0.2) * 0.1, 12, 4);
+    },
+    // formule écrite à la craie, qui file en tournoyant doucement
+    formule(ctx, p) {
+      const s = Math.round((p.r || 18) * 1.6 * p.scale), str = p.text || 'E=mc²';
+      ctx.save(); ctx.translate(p.x, p.y);
+      const m = ctx.getTransform();
+      if (m.a * m.d - m.b * m.c < 0) ctx.scale(-1, 1); // jamais écrite à l'envers, même vue de l'autre côté
+      ctx.rotate(Math.sin(p.age * 0.15) * 0.15);
+      ctx.globalCompositeOperation = 'lighter'; glow(ctx, 0, 0, s * 3.6, p.color, 0.6); ctx.globalCompositeOperation = 'source-over';
+      ctx.font = 'bold ' + s + 'px Georgia, "Times New Roman", serif';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.lineJoin = 'round'; ctx.lineWidth = 6; ctx.strokeStyle = 'rgba(18,28,40,0.9)';
+      ctx.strokeText(str, 0, 0);
+      ctx.fillStyle = '#fbfaf2'; ctx.fillText(str, 0, 0);
+      ctx.restore();
+    },
+    // horloge du temps relatif : les aiguilles tournent à toute vitesse
+    horloge(ctx, p) {
+      const r = p.r * p.scale * Math.min(1, p.age / 5), k = Math.min(1, p.life / 6);
+      ctx.save(); ctx.translate(p.x, p.y); ctx.globalAlpha = k;
+      ctx.globalCompositeOperation = 'lighter'; glow(ctx, 0, 0, r * 3.2, p.color, 0.7); ctx.globalCompositeOperation = 'source-over';
+      ctx.fillStyle = 'rgba(230,246,255,0.25)'; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.arc(0, 0, r, 0, PI * 2); ctx.fill(); ctx.stroke();
+      ctx.lineWidth = 2.5;
+      for (let i = 0; i < 12; i++) { const a = i * PI / 6; ctx.beginPath(); ctx.moveTo(Math.cos(a) * r * 0.8, Math.sin(a) * r * 0.8); ctx.lineTo(Math.cos(a) * r * 0.95, Math.sin(a) * r * 0.95); ctx.stroke(); }
+      ctx.lineCap = 'round';
+      ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(Math.cos(-p.age * 0.12) * r * 0.5, Math.sin(-p.age * 0.12) * r * 0.5); ctx.stroke();
+      ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(Math.cos(-p.age * 0.6) * r * 0.78, Math.sin(-p.age * 0.6) * r * 0.78); ctx.stroke();
+      ctx.restore();
+    },
     rock(ctx, p) {
       ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.spin * 0.2);
       ctx.fillStyle = '#6a5a4a'; ctx.strokeStyle = '#160d1f'; ctx.lineWidth = 2;
@@ -587,6 +676,45 @@
     draw() { }
   }
 
+  // -------------------------------------------------------------- Cocon de toile (adversaire pris au piège)
+  class Cocoon {
+    constructor(battle, owner, o) {
+      this.battle = battle; this.owner = owner;
+      this.target = o.target; this.life = this.max = o.life || 50;
+      this.x = this.target.x; this.y = this.target.y; this.zl = this.target.zl || 0;
+      this.dead = false; this.age = 0;
+      this.isCocoon = true;
+      this.pull = o.pull || 0; // traction vers le lanceur (pixels par image), 0 : aucune
+    }
+    hitbox() { return null; }
+    update() {
+      const t = this.target, a = this.owner;
+      this.age++;
+      // Filet Géant : la proie emballée est ramenée au bout du fil jusque devant le lanceur
+      if (this.pull && this.age <= 30 && t.state === 'hitstun') {
+        const dx = a.x - t.x, gap = 115;
+        if (Math.abs(dx) > gap) {
+          t.x += Math.sign(dx) * Math.min(this.pull, Math.abs(dx) - gap); t.vx = 0;
+          if (this.age % 2 === 0) { const h = a.jointWorld('hand1'); FX.webLine(h[0], h[1], t.x, t.y - t.height() * 0.5, 3, t.zl || 0); }
+        }
+      }
+      this.x = t.x; this.y = t.y; this.zl = t.zl || 0;
+      // le cocon se défait dès que la cible se libère
+      if (--this.life <= 0 || (t.state !== 'hitstun' && t.state !== 'stun' && t.state !== 'airhit' && t.state !== 'locked')) this.dead = true;
+    }
+    draw(ctx) {
+      const h = this.target.height(), k = Math.min(1, this.age / 4, this.life / 6);
+      ctx.globalAlpha = k;
+      web(ctx, this.x, this.y - h * 0.5, h * 0.33, h * 0.55, 0.2, 10, 3);
+      ctx.strokeStyle = 'rgba(255,255,255,0.85)'; ctx.lineWidth = 3;
+      for (let i = 0; i < 5; i++) {
+        const y = this.y - h * (0.18 + i * 0.16);
+        ctx.beginPath(); ctx.ellipse(this.x, y, h * 0.2, 7, (i % 2 ? 0.3 : -0.3), 0, PI * 2); ctx.stroke();
+      }
+      ctx.globalAlpha = 1;
+    }
+  }
+
   // -------------------------------------------------------------- Invocation (soldats en renfort)
   class Summon {
     constructor(battle, owner, o) {
@@ -641,5 +769,5 @@
     }
   }
 
-  C.Proj = { Projectile, Beam, Pillar, Area, Summon, Ship, baseHit, DRAW };
+  C.Proj = { Projectile, Beam, Pillar, Area, Summon, Ship, Cocoon, baseHit, DRAW };
 })(window.CDL = window.CDL || {});

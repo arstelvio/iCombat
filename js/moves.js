@@ -119,7 +119,7 @@
       r: o.r || 16, w: o.w, h: o.h, life: o.life || 120, hits: o.hits || 1, interval: o.interval || 8,
       grav: o.grav || 0, ground: o.ground, homing: o.homing, wave: o.wave, explode: o.explode, pierce: o.pierce, trail: o.trail,
       boomerang: o.boomerang ? { dist: o.boomerang, speed: o.speed * 1.15, x0: p[0] } : null,
-      color, scale, strength: o.strength,
+      color, scale, strength: o.strength, text: o.text, reflectable: o.reflectable,
       hit: Object.assign({ dmg: o.dmg || 50, stun: o.stun || 18, bstun: o.bstun || 14, kb: o.kb || [6, 0], level: o.level || 'mid', sfx: o.hitSfx || 'hit_light', hitstop: o.hitstop || 6, kd: o.kd, launch: o.launch, chip: o.chip != null ? o.chip : 0.15, grd: o.grd, spark: o.spark, stunExtra: o.stunExtra }, o.hitExtra)
     });
     if (f.move && (f.move.kind === 'super' || f.move.kind === 'ultimate')) pr.fromSuper = true;
@@ -495,6 +495,7 @@
         const x = a.x + U.rand(-(o.spread || 160), o.spread || 160) + a.vx * 8;
         const pr = new (Proj().Projectile)(b, f, {
           kind: o.vis || 'star', x: x - (o.slant || 0) * f.facing, y: -900, vx: (o.slant || 0) * f.facing / 50, vy: o.speed || 16, r: o.r || 18,
+          text: o.texts ? U.choice(o.texts) : null, trail: o.trail,
           life: 140, grav: 0.3, color: o.color || f.ch.aura, scale: o.scale || 1,
           explode: o.explode ? { r: o.explode, hit: { dmg: o.dmg || 30, kb: [5, -7], launch: true, chip: 0.3 }, color: o.color } : null,
           hit: { dmg: o.dmg || 30, stun: 18, kb: [4, -6], launch: true, chip: 0.3, sfx: o.hitSfx || 'hit_heavy' }
@@ -956,6 +957,84 @@
       finish: (f, a) => { f.y = 0; f.facing = a.x > f.x ? 1 : -1; FX.text(f.x, f.y - f.height() - 40, 'ET VOILÀ !', '#ffd23f', 36, 60); } })
   });
 
+  // --- Cobalt : armure volante, gants à énergie, réacteurs et mini-missiles
+  const CYAN = '#5fe8ff', JET = '#ff9a3c';
+  const thrust = (f, n) => { for (let i = 0; i < (n || 2); i++) FX.ember(f.x - f.facing * U.rand(0, 16), f.y - f.hover() + U.rand(-4, 6), U.choice([JET, '#ffd27a', '#fff2c0']), -f.facing * U.rand(0, 1.5), U.rand(1.5, 4), U.rand(5, 9), 12); };
+  SPECIALS.cobalt = () => ({
+    N: projectile({ name: 'Rayon Répulseur', vis: 'repulseur', startup: 12, recovery: 22, speed: 15, dmg: 48, r: 15, joint: 'hand1', ready: 'cast1_r', pose: 'cast1', color: CYAN, fixedColor: CYAN, sfx: 'blaster', air: true, airAngle: 0.55, muzzle: true, strength: 2 }),
+    F: dashStrike({ name: 'Poussée Turbo', startup: 10, dash: 15, speed: 17, dmg: 70, armor: 1, kb: [12, -5], launch: true, trailColor: JET, hitSfx: 'hit_heavy', spark: 'big',
+      onFrame: (f, b, fr) => { if (fr >= 8 && fr < 25) thrust(f, 3); } }),
+    U: rising({ name: 'Envol Propulsé', dmg: 84, vy: 18, vx: 2, trail: true, trailColor: JET, fx: (f) => thrust(f, 4) }),
+    D: reflector({ name: 'Bouclier Énergétique', style: 'sphere', pose: 'block', window: 24, color: CYAN }),
+    S: projectile({ name: 'Mini-Missiles', kind: 'super', cost: 100, cine: true, vis: 'missile', count: 6, every: 5, startup: 12, recovery: 20, speed: 10, vy: -7, spread: 1.6, homing: 1.6,
+      dmg: 15, r: 9, w: 28, h: 14, joint: 'shoulder', ready: 'charge', pose: 'cast_up', sfx: 'whoosh', hitSfx: 'hit_heavy', fixedColor: '#ff5a3c', life: 110,
+      explode: { r: 50, hit: { dmg: 17, kb: [6, -7], launch: true }, color: JET }, invuln: [0, 14], ai: { role: 'zone', min: 0, max: 9999 } }),
+    X: beamUlt({ name: 'Rayon du Cœur', totalDmg: 330, width: 125, color: CYAN, joint: 'chest', ready: 'charge', pose: 'charge', startup: 28 })
+  });
+
+  // --- Mygale : acrobate qui tisse des toiles plus solides que l'acier
+  const WEB = '#ffffff', SILK = '#ffcf3a';
+  // cocon : la cible reste collée dans la toile tant qu'elle est sonnée
+  const cocoon = (a, t, b, stun, pull) => b.addEntity(new (Proj().Cocoon)(b, a, { target: t, life: stun + 4, pull }));
+  SPECIALS.mygale = () => ({
+    // la toile englue les projectiles adverses (force 2, comme une boule d'énergie)
+    N: projectile({ name: 'Boule de Toile', vis: 'toile', startup: 10, recovery: 17, speed: 15, dmg: 38, r: 14, stunExtra: 12, joint: 'hand1', ready: 'cast1_r', pose: 'cast1', color: WEB, fixedColor: WEB, sfx: 'whoosh', trail: false, air: true, airAngle: 0.55, strength: 2 }),
+    F: dashStrike({ name: 'Balancier', startup: 8, dash: 16, speed: 16, dmg: 68, ready: 'crouch', pose: 'dive_kick', kb: [12, -6], launch: true, trailColor: SILK, sfx: 'whoosh',
+      onFrame: (f, b, fr) => {
+        // elle se balance au bout d'un fil accroché très haut devant elle
+        if (fr >= 6 && fr < 24) { const h = f.jointWorld('hand2'); FX.webLine(h[0], h[1], f.x + f.facing * 90, -720, 2, f.zl); }
+      } }),
+    U: rising({ name: 'Saut Arachnéen', dmg: 78, pose: 'flip2', ready: 'crouch', multi: 3, vy: 19, vx: 3, trail: true, trailColor: SILK, box: [-40, -230, 130, 230] }),
+    D: counter({ name: 'Instinct Arachnide', pose: 'block', color: SILK, window: 22,
+      onCounter: (f, a, b) => {
+        a.state = 'stun'; a.st = 0; a.stunTime = 26; a.move = null; a.vx = 0; a.stunPose = 'stunned';
+        FX.text(f.x, f.y - f.height() - 30, 'TROP PRÉVISIBLE !', SILK, 28, 40);
+        f.startMove(f.moves._CS);
+      } }),
+    _CS: counterStrike({ name: 'Riposte Acrobatique', anim: [['kick_r', 3], ['spin2', 3], ['spin2', 6], ['idle', 12]] }),
+    // le filet emballe la cible, puis Mygale la ramène vers elle au bout du fil pour enchaîner
+    S: projectile({ name: 'Filet Géant', kind: 'super', cost: 100, cine: true, vis: 'filet', startup: 12, recovery: 18, speed: 12, dmg: 60, r: 40, w: 110, h: 170, stunExtra: 50, kb: [2, 0],
+      joint: 'hands', ready: 'cast_r', pose: 'cast', color: WEB, fixedColor: WEB, sfx: 'whoosh', hitSfx: 'hit_heavy', trail: false, strength: 4, invuln: [0, 14],
+      hitExtra: { fxHit: (a, t, b, stun) => { cocoon(a, t, b, stun, 18); FX.text(t.x, t.y - t.height() - 30, 'ENTOILÉ !', '#ffffff', 32, 50); } },
+      ai: { role: 'zone', min: 0, max: 9999 } }),
+    X: rushLock({ name: 'Tornade de Toiles', hits: 10, totalDmg: 330, seq: 72, dash: 16, speed: 19, ready: 'crouch', pose: 'dive_kick', color: SILK,
+      onLock: (f, a, b) => cocoon(f, a, b, 70),
+      step: (f, a, b, k) => {
+        // elle bondit tout autour de sa proie en l'enroulant de fils
+        const side = (k / 6) % 2 < 1 ? 1 : -1;
+        f.x = a.x - side * U.rand(90, 140); f.facing = side; f.y = -U.rand(20, 160);
+        b.addEntity(new Afterimage(f, 0.7, SILK, 10, 0, side));
+        const h = f.jointWorld('hand1');
+        FX.webLine(h[0], h[1], a.x + U.rand(-20, 20), a.y - U.rand(50, 170), 14, f.zl);
+      },
+      finish: (f, a) => { f.y = 0; f.facing = a.x > f.x ? 1 : -1; FX.text(a.x, a.y - 240, 'EMBALLÉ !', SILK, 38, 60); } })
+  });
+
+  // --- Einstein : craie, formules et relativité
+  const CHALK = '#9fd8ff', LIGHT = '#fff6c8';
+  const FORMULES = ['E=mc²', 'π', '∞', 'Σ', '√2', 'c²', 'Δt', 'x²', '3,14'];
+  SPECIALS.einstein = () => ({
+    N: projectile({ name: 'E = mc²', vis: 'formule', text: 'E=mc²', startup: 13, recovery: 22, speed: 9, dmg: 50, r: 18, w: 84, h: 36, joint: 'tip', ready: 'cast1_r', pose: 'cast1', color: CHALK, fixedColor: CHALK, sfx: 'magic', air: true, airAngle: 0.5, glowWeapon: true, strength: 2 }),
+    F: projectile({ name: 'Temps Relatif', vis: 'horloge', startup: 10, recovery: 20, speed: 0, dmg: 40, r: 58, w: 110, h: 150, stunExtra: 30, kb: [2, 0], life: 22, ox: 95, oy: 10, joint: 'chest', reflectable: false,
+      ready: 'cast_r', pose: 'cast', color: CHALK, fixedColor: CHALK, sfx: 'magic', trail: false, noAwake: true,
+      hitExtra: { fxHit: (a, t) => FX.text(t.x, t.y - t.height() - 30, 'RALENTI !', CHALK, 30, 45) },
+      ai: { role: 'poke', min: 30, max: 190 } }),
+    U: pillars({ name: 'Faisceau Lumineux', count: 1, from: 'self', first: 80, delay: 8, hold: 10, ready: 'crouch', pose: 'cast_up', width: 105, life: 16, interval: 5, dmg: 24, color: LIGHT, style: 'light', invuln: [0, 11], glowWeapon: true, ai: { role: 'anti', min: 0, max: 200 } }),
+    D: reflector({ name: 'Bouclier Quantique', style: 'sphere', pose: 'cast1', window: 24, color: CHALK }),
+    S: rain({ name: 'Pluie de Formules', kind: 'super', cost: 100, count: 10, every: 5, vis: 'formule', texts: FORMULES, color: CHALK, dmg: 26, r: 16, spread: 170, speed: 13, ready: 'cast1_r', pose: 'cast_up', sfx: 'magic' }),
+    X: rushLock({ name: 'Vitesse de la Lumière', hits: 10, totalDmg: 335, seq: 72, dash: 14, speed: 22, color: LIGHT,
+      onLock: (f, a, b) => { b.flash('#ffffff', 0.5); FX.text(a.x, a.y - 250, 'E = mc² !', LIGHT, 40, 60); },
+      step: (f, a, b, k) => {
+        // il file à la vitesse de la lumière autour de l'adversaire, figé dans le temps
+        const ang = U.rand(0, Math.PI * 2);
+        f.x = a.x + Math.cos(ang) * 110; f.y = -Math.abs(Math.sin(ang)) * 120; f.facing = a.x > f.x ? 1 : -1;
+        b.addEntity(new Afterimage(f, 0.8, LIGHT, 12));
+        FX.speedLine(a.x - 160, a.y - U.rand(40, 200), 320, LIGHT);
+        if (k % 12 === 0) FX.text(a.x + U.rand(-70, 70), a.y - 200 - U.rand(0, 60), U.choice(FORMULES), '#ffffff', 26, 30);
+      },
+      finish: (f, a) => { f.y = 0; f.facing = a.x > f.x ? 1 : -1; } })
+  });
+
   // Héros personnalisé (« Crée ton héros ») : la panoplie de son pouvoir, aux couleurs de son aura,
   // avec l'attaque ultime dont l'enfant a choisi le nom
   SPECIALS.hero = (f) => {
@@ -1046,6 +1125,8 @@
       N.L1.hits[0].box = [15, -160, 92, 50];
       N.L1.onFrame = (f, b, fr) => { if (fr === 4) { const p = f.weaponTipWorld(); FX.glow(p[0], p[1], 40, f.ch.aura, 6); } };
     }
+    // noms de coups propres à un personnage (ex. Einstein : « Coup de Craie »)
+    if (ch && ch.normalNames) for (const k in ch.normalNames) if (N[k]) N[k].name = ch.normalNames[k];
     return N;
   }
 

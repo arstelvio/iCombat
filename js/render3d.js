@@ -463,7 +463,7 @@
         weaponHidden: f.weaponAway || (moving && f.move.hideWeapon) || (f.look.weaponHidden && !(moving && f.move.showWeapon)),
         glow: moving && f.move.glow ? 1 : 0,
         mouth: (moving && f.move.kind !== 'normal') || f.state === 'hitstun' || f.state === 'airhit' ? 'open' : null,
-        aura, auraK: f.awakened > 0 ? 1 : 0.85
+        aura, auraK: f.awakened > 0 ? 1 : 0.85, air: !f.onGround
       });
       m.root.visible = !f.hidden && !f.pose.hidden && !blink;
       const s = shadows[i];
