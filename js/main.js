@@ -66,15 +66,19 @@
 
   function frame(now) {
     requestAnimationFrame(frame);
+    // Au plus 4 images de jeu calculées par image affichée : sur un appareil trop lent, le jeu ralentit au
+    // lieu de sauter. Les tests automatiques relèvent cette limite (CDL.catchUp) : sur les serveurs de
+    // vérification sans carte graphique, l'affichage 3D est très lent, mais le jeu doit garder le temps réel.
+    const maxSteps = C.catchUp || 4;
     let dt = (now - last) / 1000;
     last = now;
-    if (dt > 0.2) dt = 0.2;
+    if (dt > maxSteps * 0.05) dt = maxSteps * 0.05;
     acc += dt;
     pollPad();
     const b = C.Game.battle;
     let n = 0;
     const net = b && C.Game.net;
-    while (acc >= STEP && n < 4) {
+    while (acc >= STEP && n < maxSteps) {
       if (net) {
         // En ligne : une image n'est calculée que quand la commande de l'adversaire est arrivée
         const r = net.step();
@@ -91,7 +95,7 @@
         else if (demo.frame > 60 * 45) newDemo();
       }
     }
-    if (acc > STEP * 4) acc = 0;
+    if (acc > STEP * maxSteps) acc = 0;
     ctx.setTransform(scale, 0, 0, scale, 0, 0);
     if (b) {
       b.render(ctx, W, H);

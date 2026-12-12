@@ -253,6 +253,7 @@
       const metal = c.metal || top;
       const armCol = L.armorLimbs ? metal : (L.trooperLimbs ? '#1b1b20' : (L.armSkin ? skin : (c.sleeve || top)));
       const legCol = L.armorLimbs ? (c.legs || c.metal2 || metal) : (L.trooperLimbs ? '#1b1b20' : pants);
+      const foreCol = L.forearmSkin ? skin : armCol; // manches courtes : avant-bras nus
       const W = d.tTop, D = Math.max(16, d.tTop * 0.58), hipD = Math.max(14, d.tBot * 0.6);
       const shZ = this.shZ = W * 0.5 + d.armW * 0.2, hipZ = d.tBot * 0.27;
       const sc = L.scale || 1;
@@ -359,9 +360,48 @@
         this.part(twist, G.box(2.6, tH * 0.32, 5), tie, D * 0.57, tH * 0.74, 0, { plain: true, rz: -0.08 });
         for (const s of [1, -1]) this.between(twist, [D * 0.5, tH * 0.99, s * W * 0.25], [D * 0.55, tH * 0.48, s * W * 0.03], 2.3, U.shade(top, -0.25), { plain: true });
         for (let i = 0; i < 2; i++) this.part(twist, G.sphere(1.6), U.shade(top, -0.4), D * 0.55, tH * (0.38 - i * 0.16), W * 0.05, { plain: true });
+      } else if (chest === 'mummy') {
+        // bandelettes enroulées en biais, large collier d'or et de lapis, amulette scarabée
+        const band = U.shade(top, -0.16), gold = c.accent || '#d4a017', lapis = c.lapis || '#1f4fa8';
+        for (let i = 0; i < 6; i++) {
+          // rayons exacts du buste à cette hauteur (tronc de cône entre le bassin et les épaules)
+          const t = 0.12 + i * 0.13, u = (t - 0.04) / 0.92;
+          const rx = hipD * 0.48 + (D * 0.52 - hipD * 0.48) * u + 1.1, rz = d.tBot * 0.46 + (W * 0.5 - d.tBot * 0.46) * u + 1.1;
+          const ring = this.part(twist, G.taper(rx, rz, rx, rz, 2.2), band, 0, tH * t, 0, { plain: true });
+          ring.rotation.x = i % 2 ? 0.12 : -0.12;
+        }
+        this.part(twist, G.taper(D * 0.62, W * 0.62, D * 0.4, W * 0.4, 6), gold, 0, tH * 0.95, 0);
+        this.part(twist, G.taper(D * 0.66, W * 0.66, D * 0.62, W * 0.62, 2.4), lapis, 0, tH * 0.95 - 3.4, 0, { plain: true });
+        this.part(twist, G.taper(D * 0.5, W * 0.5, D * 0.46, W * 0.46, 2.2), lapis, 0, tH * 0.95 + 1.5, 0, { plain: true });
+        this.part(twist, G.ell(2.2, 6, 5), lapis, D * 0.5 + 1.2, tH * 0.7, 0, { plain: true });
+        this.part(twist, G.ell(1.4, 4, 7), gold, D * 0.5 + 0.6, tH * 0.71, 0, { plain: true });
+      } else if (chest === 'count') {
+        // habit de comte : chemise à jabot, gilet rouge, revers sombres et médaillon
+        const vest = c.vest || '#a3122a', shirt = c.inner || '#f4f1e8', gold = c.accent || '#d4a017';
+        this.part(twist, G.ell(D * 0.22, tH * 0.36, W * 0.27), vest, D * 0.36, tH * 0.56, 0, { plain: true });
+        this.part(twist, G.ell(D * 0.16, tH * 0.18, W * 0.14), shirt, D * 0.42, tH * 0.86, 0, { plain: true });
+        for (let i = 0; i < 3; i++) this.part(twist, G.ell(2.6, 3.4, 5.5 - i), shirt, D * 0.55, tH * (0.92 - i * 0.07), 0, { plain: true });
+        for (const s of [1, -1]) this.between(twist, [D * 0.5, tH * 0.99, s * W * 0.3], [D * 0.55, tH * 0.36, s * W * 0.06], 2.6, U.shade(top, 0.18), { plain: true });
+        for (let i = 0; i < 3; i++) this.part(twist, G.sphere(1.4), gold, D * 0.56, tH * (0.62 - i * 0.12), 0, { plain: true });
+        this.between(twist, [D * 0.48, tH * 0.98, W * 0.12], [D * 0.56, tH * 0.74, 0], 1.1, vest, { plain: true });
+        this.between(twist, [D * 0.48, tH * 0.98, -W * 0.12], [D * 0.56, tH * 0.74, 0], 1.1, vest, { plain: true });
+        this.part(twist, G.cyl(4.5, 4.5, 1.6, 14), gold, D * 0.58 + 0.8, tH * 0.72, 0, { rz: PI / 2 });
+        this.part(twist, G.sphere(2.4), c.gem || '#e01e3c', D * 0.58 + 2, tH * 0.72, 0, { mat: this.glowMat(c.gem || '#e01e3c', 1) });
+      } else if (chest === 'patchwork') {
+        // manteau rapiécé de géant : pièces de tissu cousues, chemise déchirée, grosse ceinture
+        const patches = c.patches || ['#6b5a3a', '#3e4e5e', '#5e3a3a'];
+        this.part(twist, G.ell(D * 0.2, tH * 0.34, W * 0.2), c.inner || '#d8d0b8', D * 0.38, tH * 0.7, 0, { plain: true });
+        for (const s of [1, -1]) this.between(twist, [D * 0.5, tH * 0.99, s * W * 0.27], [D * 0.54, tH * 0.42, s * W * 0.05], 2.8, U.shade(top, -0.25), { plain: true });
+        [[D * 0.5, 0.36, W * 0.28, 0.3], [D * 0.47, 0.62, -W * 0.33, -0.2], [-D * 0.5, 0.55, W * 0.2, 0.15], [-D * 0.48, 0.3, -W * 0.25, -0.3]].forEach((q, i) => {
+          const pc = this.part(twist, G.box(2.2, tH * 0.2, W * 0.24), patches[i % patches.length], q[0] + Math.sign(q[0]) * 0.6, tH * q[1], q[2], { plain: true });
+          pc.rotation.x = q[3];
+          // points de couture autour de la pièce
+          for (let j = -1; j <= 1; j += 2) this.part(twist, G.box(2.6, 0.9, W * 0.2), '#20180e', q[0] + Math.sign(q[0]) * 1, tH * q[1] + j * tH * 0.09, q[2], { plain: true, rx: q[3] });
+        });
       }
       if (c.belt) {
         this.part(body, G.taper(hipD * 0.5 + 1.6, d.tBot * 0.48 + 1.6, hipD * 0.5 + 1.6, d.tBot * 0.47 + 1.6, 9), c.belt, 0, tH * 0.1, 0);
+        if (L.buckle) this.part(body, G.box(3, 9, 11), L.buckle, hipD * 0.5 + 2.6, tH * 0.1, 0, { plain: true });
         if (L.beltKnot) this.part(body, G.box(4, 22, 5), c.belt, hipD * 0.5 + 2, tH * 0.1 - 10, d.tBot * 0.2, { rx: 0.25 });
       }
 
@@ -393,6 +433,25 @@
         this.cape = grp(twist, -D * 0.5 - 2, tH - 5, 0);
         this.part(this.cape, G.taper(2.4, W * 0.66, 1.6, W * 0.5, len), K.color, 0, -len / 2, 0);
         if (K.inner) this.part(this.cape, G.taper(2.8, W * 0.67, 2.8, W * 0.66, 5), K.inner, 0, -len + 2, 0, { plain: true });
+        if (K.collar) {
+          // grand col montant de la cape, évasé derrière la tête (doublure visible)
+          for (const s of [1, -1]) {
+            const g = grp(twist, -D * 0.36, tH + 2, s * W * 0.2);
+            g.rotation.set(s * 0.55, 0, -0.18);
+            this.part(g, G.box(2.4, 30, 15), K.color, 0, 13, 0);
+            this.part(g, G.box(1.2, 26, 12), K.inner || K.color, 1.6, 13, 0, { plain: true });
+          }
+        }
+      }
+      if (L.coil) {
+        // bobine électrique en cuivre portée dans le dos, surmontée d'une sphère d'énergie
+        const g = grp(twist, -D * 0.5 - 9, tH * 0.5, 0), cu = c.copper || '#c87533';
+        this.part(g, G.box(8, tH * 0.55, W * 0.5), '#3a3d42', 2, 0, 0);
+        this.part(g, G.cyl(5.5, 6.5, tH * 0.62, 12), cu, -4, tH * 0.18, 0);
+        for (let i = 0; i < 4; i++) this.part(g, G.torus(7, 1.4), U.shade(cu, -0.25), -4, tH * (0 + i * 0.12), 0, { plain: true, rx: PI / 2 });
+        const ec = c.core || '#7df9ff';
+        this.coilOrb = this.part(g, G.sphere(6), ec, -4, tH * 0.55, 0, { mat: this.glowMat(ec, 0.9, true) });
+        this.part(g, G.sphere(3.4), '#ffffff', -4, tH * 0.55, 0, { mat: this.glowMat('#ffffff', 1) });
       }
       if (L.wings) this.buildWings(twist, D, tH, W, skin);
       if (L.tails) {
@@ -426,7 +485,22 @@
         const aw = d.armW * (L.armorLimbs ? 1.12 : 1);
         this.part(upper, G.capsule(aw * 0.5, d.uarm - aw * 0.7), armCol, 0, -d.uarm / 2, 0);
         const fore = grp(upper, 0, -d.uarm, 0);
-        this.part(fore, G.capsule(aw * 0.46, d.farm - aw * 0.7), armCol, 0, -d.farm / 2, 0);
+        this.part(fore, G.capsule(aw * 0.46, d.farm - aw * 0.7), foreCol, 0, -d.farm / 2, 0);
+        if (L.wraps) { this.wrapLimb(upper, aw * 0.5, d.uarm, 3, U.shade(armCol, -0.16)); this.wrapLimb(fore, aw * 0.46, d.farm, 3, U.shade(foreCol, -0.16)); }
+        if (L.forearmSkin) this.part(fore, G.taper(aw * 0.56, aw * 0.56, aw * 0.6, aw * 0.6, 4), U.shade(armCol, -0.2), 0, -2, 0, { plain: true });
+        if (L.stitches && L.forearmSkin) {
+          // cicatrice recousue sur l'avant-bras
+          this.part(fore, G.torus(aw * 0.47, 0.5), c.stitch || '#24321f', 0, -d.farm * 0.45, 0, { plain: true, rx: PI / 2 + 0.3 });
+          // points de suture posés sur l'anneau incliné (rotation de PI/2 + 0.3 autour de X)
+          const R = aw * 0.47, sa = Math.sin(0.3), ca = Math.cos(0.3);
+          for (let j = 0; j < 6; j++) { const a = j * PI / 3; this.part(fore, G.box(0.8, 2.6, 0.8), c.stitch || '#24321f', Math.cos(a) * R, -d.farm * 0.45 - sa * R * Math.sin(a), ca * R * Math.sin(a), { plain: true }); }
+        }
+        if (L.cuffs) {
+          // fers aux poignets, avec un bout de chaîne cassée qui pend
+          this.part(fore, G.cyl(aw * 0.62, aw * 0.62, 6, 12), L.cuffs, 0, -d.farm * 0.8, 0);
+          this.part(fore, G.torus(2.6, 0.9), U.shade(L.cuffs, 0.2), -aw * 0.3, -d.farm * 0.8 - 5, 0, { plain: true });
+          this.part(fore, G.torus(2.6, 0.9), U.shade(L.cuffs, 0.2), -aw * 0.3, -d.farm * 0.8 - 9.5, 0, { plain: true, ry: PI / 2 });
+        }
         if (L.armorLimbs) this.part(fore, G.sphere(aw * 0.56), c.metal2 || metal, 0, 0, 0);
         if (L.trooperLimbs) {
           this.part(upper, G.capsule(aw * 0.58, d.uarm * 0.3), top, 0, -d.uarm * 0.55, 0);
@@ -457,6 +531,7 @@
         const bootCol = c.boots || (creature ? skin : legCol);
         this.part(shin, G.capsule(lw * 0.44, Math.max(1, d.shin * from - lw * 0.3)), creature ? skin : legCol, 0, -d.shin * from / 2, 0);
         this.part(shin, G.capsule(lw * 0.47, Math.max(1, d.shin * (1 - from) - lw * 0.5)), bootCol, 0, -d.shin * (from + 1) / 2, 0);
+        if (L.wraps) { this.wrapLimb(thigh, lw * 0.5, d.thigh, 3, U.shade(legCol, -0.16)); this.wrapLimb(shin, lw * 0.47, d.shin * 0.9, 3, U.shade(bootCol, -0.16)); }
         if (L.armorLimbs) this.part(shin, G.sphere(lw * 0.56), c.metal2 || metal, lw * 0.15, 0, 0);
         if (L.trooperLimbs) {
           this.part(thigh, G.capsule(lw * 0.57, d.thigh * 0.34), top, 0, -d.thigh * 0.5, 0);
@@ -516,6 +591,14 @@
       shellM.position.y = H * 0.55;
       aura.add(shellM);
       aura.visible = false;
+    }
+
+    // Bandelettes enroulées autour d'un membre (segment le long de -Y, de rayon r)
+    wrapLimb(g, r, len, n, col) {
+      for (let i = 0; i < n; i++) {
+        const y = -len * (0.2 + 0.6 * i / Math.max(1, n - 1));
+        this.part(g, G.torus(r + 0.5, 0.9), col, 0, y, 0, { plain: true, rx: PI / 2 + (i % 2 ? 0.3 : -0.3) });
+      }
     }
 
     // -------------------------------------------------------------- têtes
@@ -596,6 +679,15 @@
           this.part(g, G.sphere(0.42 * r), col, v[0] * r, v[1] * r, v[2] * r);
         });
         this.part(g, G.shell(r * 1.06, 0, PI * 2, 0, 1.25), col, 0, 0, 0, { rz: 0.95 });
+      } else if (style === 'widow') {
+        // cheveux plaqués en arrière, pointe en V au milieu du front, tempes dégagées
+        this.part(g, G.shell(r * 1.06, 0, PI * 2, 0, 1.62), col, 0, 0, 0, { rz: 0.62 });
+        this.part(g, G.ell(0.5 * r, 0.62 * r, 0.82 * r), col, -0.55 * r, 0.12 * r, 0);
+        const peak = this.part(g, G.cone(0.2 * r, 0.42 * r, 4), col, 0.84 * r, 0.62 * r, 0, { plain: true });
+        peak.rotation.set(0, 0, PI * 0.82);
+        for (const s of [1, -1]) this.part(g, G.ell(0.42 * r, 0.3 * r, 0.16 * r), col, -0.2 * r, 0.42 * r, s * 0.9 * r, { rz: -0.4 });
+        // la nuque reste couverte (sinon un croissant de peau pâle apparaît de dos)
+        this.part(g, G.ell(0.46 * r, 0.52 * r, 0.8 * r), col, -0.58 * r, -0.34 * r, 0);
       } else if (style === 'golden') {
         [[0.2, 1, 0], [-0.25, 1, 0.35], [-0.25, 1, -0.35], [0.5, 1, 0.3], [0.5, 1, -0.3], [-0.6, 0.85, 0], [0, 0.85, 0.7], [0, 0.85, -0.7],
           [0.8, 0.9, 0], [-0.9, 0.4, 0.4], [-0.9, 0.4, -0.4]].forEach((v, i) => sp(v, 0.44, 1.75 - (i % 4) * 0.2));
@@ -657,6 +749,25 @@
           if (this.mouth) this.mouth.position.y = -0.6 * r;
         }
         if (L.ponytail) this.ponytail(hd, r, c.ponytail || c.hair || '#ffcf3a');
+        if (L.ears === 'pointy') for (const s of [1, -1]) this.spike(hd, [-0.35, 0.55, s * 1.0], r * 0.82, 0.17 * r, 0.6 * r, skin);
+        if (L.fangs) for (const s of [1, -1]) this.part(hd, G.cone(0.055 * r, 0.17 * r, 5), '#ffffff', 0.9 * r, -0.67 * r, s * 0.09 * r, { plain: true, rz: PI });
+        if (L.stitches) {
+          // cicatrices recousues sur le front et la joue : un trait et des points de suture
+          const st = c.stitch || '#24321f';
+          const onHead = (y, z, k) => Math.sqrt(Math.max(0, r * r - y * y - z * z)) * (k || 1.0) + 0.3;
+          this.part(hd, G.box(0.06 * r, 0.05 * r, 0.78 * r), st, onHead(0.5 * r, 0) - 0.04 * r, 0.5 * r, 0.05 * r, { plain: true, rx: 0.12 });
+          for (let i = -2; i <= 2; i++) { const z = i * 0.15 * r + 0.05 * r; this.part(hd, G.box(0.05 * r, 0.2 * r, 0.04 * r), st, onHead(0.5 * r, z), 0.5 * r - i * 0.02 * r, z, { plain: true }); }
+          this.part(hd, G.box(0.05 * r, 0.32 * r, 0.04 * r), st, onHead(-0.2 * r, -0.55 * r) - 0.02 * r, -0.2 * r, -0.55 * r, { plain: true, ry: -0.6 });
+          for (let i = -1; i <= 1; i++) this.part(hd, G.box(0.04 * r, 0.04 * r, 0.14 * r), st, onHead(-0.2 * r + i * 0.1 * r, -0.55 * r), -0.2 * r + i * 0.1 * r, -0.55 * r, { plain: true, ry: -0.6 });
+        }
+        if (L.electrodes) {
+          // électrodes de cuivre sur les tempes, qui crépitent d'énergie
+          const cu = c.copper || '#c87533', ec = c.core || '#7df9ff';
+          for (const s of [1, -1]) {
+            this.part(hd, G.cyl(0.13 * r, 0.16 * r, 0.32 * r, 10), cu, 0.2 * r, 0.32 * r, s * 0.98 * r, { rx: PI / 2 });
+            this.part(hd, G.sphere(0.09 * r), ec, 0.2 * r, 0.32 * r, s * 1.16 * r, { mat: this.glowMat(ec, 1) });
+          }
+        }
         if (L.glasses) {
           for (const s of [1, -1]) this.part(hd, G.torus(0.3 * r, 0.045 * r), '#1b1b1b', 0.97 * r, 0.1 * r, s * 0.38 * r, { plain: true, ry: PI / 2 });
           this.part(hd, G.box(0.05 * r, 0.05 * r, 0.2 * r), '#1b1b1b', 1.0 * r, 0.12 * r, 0, { plain: true });
@@ -714,6 +825,52 @@
           this.part(hd, G.ell(0.12 * r, 0.42 * r, 0.42 * r), c.accent || '#d4a017', 0.92 * r, 0.9 * r, 0, { plain: true });
           this.part(hd, G.capsule(0.16 * r, 0.9 * r), '#c8202a', 0, 1.7 * r, 0.98 * r);
         }
+        return;
+      }
+      if (H === 'mummy') {
+        // momie royale : visage entièrement bandé, yeux lumineux dans l'ombre, coiffe rayée d'or et de lapis
+        const band = skin, dark = U.shade(skin, -0.2), ec = c.eye || '#5cf2ff';
+        const gold = c.hat || c.accent || '#d4a017', lapis = c.lapis || '#1f4fa8';
+        this.part(hd, G.sphere(r), band, 0, 0, 0);
+        this.part(hd, G.ell(0.7 * r, 0.56 * r, 0.66 * r), band, 0.26 * r, -0.44 * r, 0);
+        [[-0.55, 0.25], [-0.25, -0.22], [0.05, 0.2], [0.33, -0.18]].forEach(([y, tilt]) => {
+          const rr = Math.sqrt(Math.max(0.1, 1 - y * y)) * r + 0.6;
+          this.part(hd, G.torus(rr, 0.07 * r), dark, 0, y * r, 0, { plain: true, rx: PI / 2 + tilt * 0.5 });
+        });
+        // fente sombre du regard et yeux lumineux
+        const X = new T3.Vector3(1, 0, 0);
+        const slit = grp(hd, 0.86 * r, 0.12 * r, 0);
+        this.part(slit, G.box(0.22 * r, 0.26 * r, 0.95 * r), '#120c08', 0, 0, 0, { mat: this.glowMat('#120c08', 1) });
+        for (const s of [1, -1]) {
+          const n = new T3.Vector3(0.84, 0.12, s * 0.42).normalize();
+          const g = grp(hd, n.x * r * 1.0, n.y * r * 1.0, n.z * r * 1.0);
+          g.quaternion.setFromUnitVectors(X, n);
+          this.part(g, G.ell(0.05 * r, 0.1 * r, 0.15 * r), ec, 0.02 * r, 0, 0, { mat: this.glowMat(ec, 1) });
+          this.part(g, G.ell(0.08 * r, 0.2 * r, 0.28 * r), ec, 0.02 * r, 0, 0, { mat: this.glowMat(ec, 0.35, true) });
+        }
+        // coiffe royale (némès) : calotte rayée, pans qui tombent sur les épaules, cobra doré sur le front
+        const cap = this.part(hd, G.shell(r * 1.1, 0, PI * 2, 0, 1.42), gold, 0, 0.02 * r, 0);
+        cap.rotation.z = 0.32;
+        for (let i = 0; i < 3; i++) this.part(hd, G.torus(r * (1.02 - i * 0.16), 0.06 * r), lapis, -0.1 * r * i, (0.42 + i * 0.22) * r, 0, { plain: true, rx: PI / 2, rz: 0.32 });
+        for (const s of [1, -1]) {
+          const lap = grp(hd, 0.1 * r, -0.35 * r, s * 1.02 * r);
+          lap.rotation.x = s * 0.12;
+          this.part(lap, G.box(0.42 * r, 1.5 * r, 0.16 * r), gold, 0, -0.35 * r, 0);
+          for (let i = 0; i < 4; i++) this.part(lap, G.box(0.44 * r, 0.09 * r, 0.18 * r), lapis, 0, (0.15 - i * 0.32) * r, 0, { plain: true });
+        }
+        // l'arrière de la coiffe tombe sur la nuque et se resserre en une petite queue rayée
+        this.part(hd, G.ell(0.62 * r, 0.78 * r, 0.98 * r), gold, -0.42 * r, -0.36 * r, 0);
+        this.part(hd, G.taper(0.16 * r, 0.16 * r, 0.3 * r, 0.34 * r, 0.62 * r), gold, -0.66 * r, -1.1 * r, 0, { rz: -0.25 });
+        for (let i = 0; i < 2; i++) this.part(hd, G.torus(0.25 * r - i * 0.06 * r, 0.05 * r), lapis, -0.62 * r - i * 0.06 * r, (-0.95 - i * 0.24) * r, 0, { plain: true, rx: PI / 2, ry: 0.25 });
+        this.part(hd, G.taper(0.12 * r, 0.09 * r, 0.06 * r, 0.05 * r, 0.42 * r), gold, 1.02 * r, 0.62 * r, 0, { rz: -0.35 });
+        this.part(hd, G.sphere(0.1 * r), gold, 1.12 * r, 0.82 * r, 0);
+        this.part(hd, G.sphere(0.06 * r), '#e01e3c', 1.12 * r, 0.6 * r, 0, { mat: this.glowMat('#e01e3c', 1) });
+        // bout de bandelette défait qui flotte derrière la tête
+        this.band = grp(hd, -0.7 * r, -0.55 * r, 0.62 * r);
+        const loose = grp(this.band);
+        loose.rotation.z = 1.05;
+        this.part(loose, G.box(1.0 * r, 0.22 * r, 0.07 * r), band, -0.5 * r, 0, 0);
+        this.part(loose, G.box(0.7 * r, 0.2 * r, 0.07 * r), dark, -0.4 * r, -0.1 * r, -0.1 * r);
         return;
       }
       if (H === 'mecha') {
@@ -1031,6 +1188,7 @@
         }
       }
       if (this.core) this.core.scale.setScalar(1 + Math.sin(t * 4) * 0.2);
+      if (this.coilOrb) this.coilOrb.scale.setScalar(1 + Math.sin(t * 9) * 0.18 + (o.awakened ? 0.45 : 0));
       if (this.jets) for (let i = 0; i < this.jets.length; i++) {
         const j = this.jets[i];
         j.visible = !!o.air;

@@ -29,7 +29,8 @@
     takeda: [0.85, 0.92], cassius: [0.65, 0.95], leo: [1.35, 1.1], mordrak: [0.6, 0.9], kael: [1.0, 1.0],
     noctis: [0.45, 0.85], malvar: [0.5, 0.85], tk7: [1.1, 1.15], pyrodrake: [0.4, 0.9], lumi: [1.9, 1.2],
     psykron: [0.7, 0.9], omega: [0.35, 0.8], napoleon: [0.85, 1.05], zeus: [0.4, 0.86], rouge: [1.25, 1.2],
-    cobalt: [0.95, 1.08], mygale: [1.55, 1.15], einstein: [0.75, 0.9]
+    cobalt: [0.95, 1.08], mygale: [1.55, 1.15], einstein: [0.75, 0.9],
+    momie: [1.15, 0.86], vampire: [0.6, 0.88], frankenstein: [0.3, 0.78]
   };
 
   V.enabled = () => V.ok && C.Store && C.Store.settings.voice !== false;

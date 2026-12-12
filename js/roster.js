@@ -11,7 +11,7 @@
       bio: "Combattant infatigable venu d'un monde où l'énergie vitale, le Ki, se maîtrise comme une arme. Lorsqu'il libère son Éveil Doré, ses cheveux s'embrasent d'or et sa puissance décuple.",
       quotes: { intro: 'Montre-moi ce que tu as dans le ventre !', win: "C'était un super combat ! On remet ça ?", lose: 'Je… je dois encore m\'entraîner…' },
       style: 'martial', aura: '#5fd3ff', awakenAura: '#ffd84a',
-      stats: { hp: 1000, walk: 4.6, dash: 13, jump: 19, airJumps: 1, weight: 1.0, power: 1.019, defense: 0.981 },
+      stats: { hp: 1000, walk: 4.6, dash: 13, jump: 19, airJumps: 1, weight: 1.0, power: 1.03, defense: 0.97 },
       rating: { puissance: 4, vitesse: 4, defense: 3, portee: 3, technique: 3 },
       look: {
         build: 'normal', head: 'human', hair: 'spiky', awaken: true, chest: 'gi', beltKnot: true,
@@ -39,7 +39,7 @@
       bio: "Vieux magicien au chapeau pointu et à la barbe d'argent, aussi sage que redoutable. Son bâton canalise une lumière ancienne capable de repousser les ténèbres les plus profondes.",
       quotes: { intro: 'Un magicien n\'est jamais en retard pour un combat.', win: 'Retourne dans l\'ombre d\'où tu viens.', lose: 'Même la lumière… vacille parfois.' },
       style: 'staff', aura: '#f2f6ff',
-      stats: { hp: 960, walk: 3.8, dash: 11, jump: 17, airJumps: 1, weight: 0.95, power: 1.18, defense: 0.89 },
+      stats: { hp: 960, walk: 3.8, dash: 11, jump: 17, airJumps: 1, weight: 0.95, power: 1.183, defense: 0.887 },
       rating: { puissance: 4, vitesse: 2, defense: 3, portee: 5, technique: 4 },
       look: {
         build: 'old', head: 'human', hair: 'bald', beard: true, hat: 'wizard', chest: 'robe', poseSet: 'staff',
@@ -56,7 +56,7 @@
       bio: "Chevalier en armure de plates, fidèle à son serment de protéger les faibles. Lent mais inébranlable, son bouclier encaisse ce qu'aucun autre ne pourrait supporter.",
       quotes: { intro: 'Pour l\'honneur et le royaume !', win: 'Relève-toi, et va en paix.', lose: 'Mon serment… n\'est pas encore accompli.' },
       style: 'blade', aura: '#ffe08a',
-      stats: { hp: 1150, walk: 3.6, dash: 10.5, jump: 16, airJumps: 0, weight: 1.3, power: 0.994, defense: 0.976 },
+      stats: { hp: 1150, walk: 3.6, dash: 10.5, jump: 16, airJumps: 0, weight: 1.3, power: 0.995, defense: 0.976 },
       rating: { puissance: 5, vitesse: 2, defense: 5, portee: 4, technique: 2 },
       look: {
         build: 'heavy', head: 'knight', chest: 'tabard', armorLimbs: true, poseSet: 'blade',
@@ -73,7 +73,7 @@
       bio: "Ninja d'élite, maître de la discrétion et des techniques de substitution. Il frappe avant même qu'on l'aperçoive et disparaît dans un nuage de fumée.",
       quotes: { intro: '…', win: 'Tu n\'as vu que mon ombre.', lose: 'Le clan… me pardonnera-t-il ?' },
       style: 'martial', aura: '#ff4a4a',
-      stats: { hp: 900, walk: 5.4, dash: 15, jump: 20, airJumps: 2, weight: 0.85, power: 1.052, defense: 0.919 },
+      stats: { hp: 900, walk: 5.4, dash: 15, jump: 20, airJumps: 2, weight: 0.85, power: 1.049, defense: 0.922 },
       rating: { puissance: 2, vitesse: 5, defense: 2, portee: 3, technique: 5 },
       look: {
         build: 'slim', head: 'ninja', chest: 'ninja', scarf: ['#c62828', '#9e1b1b'],
@@ -102,7 +102,7 @@
       bio: "Super-soldat en armure énergétique d'un futur lointain et sombre. Armé d'un fusil à bolts et d'une épée tronçonneuse, il ne connaît ni la peur ni la retraite.",
       quotes: { intro: 'Pour l\'Imperium ! Aucune pitié !', win: 'L\'hérétique est purgé.', lose: 'Mon armure… a failli…' },
       style: 'heavy', aura: '#ff6a2a',
-      stats: { hp: 1180, walk: 3.5, dash: 10, jump: 15, airJumps: 0, weight: 1.4, power: 0.99, defense: 0.958 },
+      stats: { hp: 1180, walk: 3.5, dash: 10, jump: 15, airJumps: 0, weight: 1.4, power: 0.987, defense: 0.961 },
       rating: { puissance: 5, vitesse: 2, defense: 5, portee: 4, technique: 2 },
       look: {
         build: 'titan', head: 'marine', chest: 'marine', armorLimbs: true, jetpack: true, poseSet: 'bolter', scale: 1.05,
@@ -118,7 +118,7 @@
       bio: "Élève prodige de l'Académie d'Ombrelune, il manie la baguette avec un instinct rare. Courageux jusqu'à l'imprudence, il a déjà affronté des sorciers bien plus âgés que lui.",
       quotes: { intro: 'Je n\'ai pas peur de toi !', win: 'Pas mal pour un élève de troisième année, hein ?', lose: 'J\'aurais dû réviser mes sortilèges…' },
       style: 'wand', aura: '#ff5a5a',
-      stats: { hp: 1000, walk: 4.7, dash: 13.5, jump: 18.5, airJumps: 1, weight: 0.95, power: 1.014, defense: 0.996 },
+      stats: { hp: 1000, walk: 4.7, dash: 13.5, jump: 18.5, airJumps: 1, weight: 0.95, power: 1.012, defense: 0.998 },
       // Sorts : portée et dégâts accrus des coups normaux
       tune: { reach: 1.15, dmg: 1.05 },
       rating: { puissance: 4, vitesse: 4, defense: 3, portee: 5, technique: 4 },
@@ -135,7 +135,7 @@
       bio: "Sorcier noir au visage livide, obsédé par l'immortalité. Ses sortilèges funestes et son serpent maudit sèment la terreur dans tout le monde magique.",
       quotes: { intro: 'Tu oses me défier, moi ?', win: 'Il n\'y a ni bien ni mal. Seulement le pouvoir.', lose: 'Non… NON ! C\'est impossible !' },
       style: 'wand', aura: '#42ff7a',
-      stats: { hp: 960, walk: 4.0, dash: 12, jump: 17, airJumps: 1, weight: 0.9, power: 1.267, defense: 0.903 },
+      stats: { hp: 960, walk: 4.0, dash: 12, jump: 17, airJumps: 1, weight: 0.9, power: 1.27, defense: 0.901 },
       rating: { puissance: 5, vitesse: 3, defense: 2, portee: 5, technique: 3 },
       look: {
         build: 'slim', head: 'pale', hair: 'bald', eyeStyle: 'slit', chest: 'robe', poseSet: 'wand',
@@ -151,7 +151,7 @@
       bio: "Gardien de la paix d'un ordre ancien, Lucas ressent le Flux qui relie toute chose. Son sabre à plasma bleu et ses réflexes surhumains font de lui un adversaire redoutable.",
       quotes: { intro: 'Que le Flux me guide.', win: 'La colère mène à la défaite.', lose: 'Je n\'ai pas écouté le Flux…' },
       style: 'blade', aura: '#3fa9ff',
-      stats: { hp: 1000, walk: 4.7, dash: 13.5, jump: 20, airJumps: 1, weight: 1.0, power: 0.912, defense: 1.097 },
+      stats: { hp: 1000, walk: 4.7, dash: 13.5, jump: 20, airJumps: 1, weight: 1.0, power: 0.91, defense: 1.099 },
       rating: { puissance: 3, vitesse: 4, defense: 3, portee: 4, technique: 5 },
       look: {
         build: 'normal', head: 'human', hair: 'cap', chest: 'tunic', poseSet: 'blade',
@@ -184,7 +184,7 @@
       bio: "Vieillard encapuchonné qui règne sur une galaxie entière par la peur. Ses mains déchaînent des éclairs sombres d'une puissance illimitée. Son rire glace le sang.",
       quotes: { intro: 'Ta haine te rendra plus fort… à mon service.', win: 'Pouvoir… ABSOLU !', lose: 'Comment… est-ce possible ?!' },
       style: 'caster', aura: '#8ab4ff',
-      stats: { hp: 940, walk: 3.7, dash: 12, jump: 16.5, airJumps: 1, weight: 0.9, power: 1.068, defense: 0.984 },
+      stats: { hp: 940, walk: 3.7, dash: 12, jump: 16.5, airJumps: 1, weight: 0.9, power: 1.063, defense: 0.989 },
       rating: { puissance: 5, vitesse: 3, defense: 2, portee: 4, technique: 4 },
       look: {
         build: 'old', head: 'human', hat: 'hood', hair: 'bald', eyeStyle: 'glow', wrinkles: true, chest: 'robe',
@@ -199,7 +199,7 @@
       bio: "Soldat d'élite de l'armée impériale en armure blanche. Ses tirs de blaster ne sont pas toujours précis… mais ils sont très nombreux. Il n'est jamais vraiment seul.",
       quotes: { intro: 'Halte ! Contrôle d\'identité !', win: 'Cible neutralisée. Je l\'ai eue, chef !', lose: 'Envoyez… des renforts…' },
       style: 'rifle', aura: '#ff4040',
-      stats: { hp: 950, walk: 4.4, dash: 12.5, jump: 17, airJumps: 0, weight: 1.0, power: 1.047, defense: 0.906 },
+      stats: { hp: 950, walk: 4.4, dash: 12.5, jump: 17, airJumps: 0, weight: 1.0, power: 1.043, defense: 0.909 },
       rating: { puissance: 3, vitesse: 3, defense: 3, portee: 5, technique: 3 },
       look: {
         build: 'normal', head: 'trooper', chest: 'trooper', trooperLimbs: true, poseSet: 'rifle',
@@ -213,7 +213,7 @@
       bio: "Créature ailée dont la queue porte une flamme éternelle. Fier et sauvage, il crache des torrents de feu capables de faire fondre la roche. Il vole avec une aisance déconcertante.",
       quotes: { intro: 'RRROOOAAAR !', win: 'Grrrr… (souffle une gerbe de flammes)', lose: 'Grrr… (sa flamme vacille)' },
       style: 'creature', aura: '#ff8a1a',
-      stats: { hp: 1080, walk: 4.0, dash: 12, jump: 17, airJumps: 2, weight: 1.25, power: 1.007, defense: 1.009 },
+      stats: { hp: 1080, walk: 4.0, dash: 12, jump: 17, airJumps: 2, weight: 1.25, power: 1.01, defense: 1.006 },
       rating: { puissance: 5, vitesse: 3, defense: 4, portee: 4, technique: 2 },
       look: {
         build: 'dragon', head: 'dragon', chest: 'belly', bellyStripes: true, poseSet: 'creature', scale: 1.1,
@@ -228,7 +228,7 @@
       bio: "Minuscule créature rose qui flotte dans les airs, aussi espiègle que mystérieuse. On raconte qu'elle porte en elle le code génétique de toutes les créatures du monde.",
       quotes: { intro: 'Mew ? Miou !', win: 'Miouuu ! (fait une pirouette)', lose: 'Miou… (se roule en boule)' },
       style: 'tiny', aura: '#ff9ad6',
-      stats: { hp: 860, walk: 4.8, dash: 14, jump: 16, airJumps: 4, weight: 0.65, power: 1.142, defense: 0.85, float: true },
+      stats: { hp: 860, walk: 4.8, dash: 14, jump: 16, airJumps: 4, weight: 0.65, power: 1.146, defense: 0.847, float: true },
       rating: { puissance: 2, vitesse: 4, defense: 1, portee: 4, technique: 5 },
       look: {
         build: 'small', head: 'cat', poseSet: 'float', hover: 46, armSkin: true, portraitZoom: 1.25,
@@ -242,7 +242,7 @@
       bio: "Créature psychique créée en laboratoire à partir de l'ADN de Miaou. Froid et surpuissant, il méprise ses créateurs et cherche le sens de sa propre existence.",
       quotes: { intro: 'Je n\'ai pas demandé à naître.', win: 'Ta volonté est aussi fragile que ton corps.', lose: 'Qui suis-je… vraiment ?' },
       style: 'martial', aura: '#b46cff',
-      stats: { hp: 1000, walk: 4.3, dash: 13, jump: 18, airJumps: 1, weight: 1.0, power: 1.085, defense: 0.995, float: false },
+      stats: { hp: 1000, walk: 4.3, dash: 13, jump: 18, airJumps: 1, weight: 1.0, power: 1.088, defense: 0.992, float: false },
       rating: { puissance: 5, vitesse: 4, defense: 3, portee: 4, technique: 3 },
       look: {
         build: 'psy', head: 'psy', chest: 'belly', armSkin: true, tube: true, scale: 1.05,
@@ -256,7 +256,7 @@
       bio: "Petit par la taille, immense par l'ambition. Napoléon Bonaparte commande ses batailles comme une partie d'échecs : son sabre ouvre la voie, ses canons font le reste, et sa Vieille Garde ne recule jamais.",
       quotes: { intro: 'Impossible n\'est pas français !', win: 'Du haut de cette arène, une victoire de plus me contemple.', lose: 'Ce n\'est qu\'un petit Waterloo…' },
       style: 'blade', aura: '#ffd23f',
-      stats: { hp: 980, walk: 4.3, dash: 13, jump: 17.5, airJumps: 1, weight: 1.05, power: 1.008, defense: 0.992 },
+      stats: { hp: 980, walk: 4.3, dash: 13, jump: 17.5, airJumps: 1, weight: 1.05, power: 1.006, defense: 0.994 },
       tune: { reach: 0.93 },
       rating: { puissance: 5, vitesse: 3, defense: 4, portee: 5, technique: 5 },
       look: {
@@ -291,7 +291,7 @@
       quotes: { intro: 'Salut toi, derrière l\'écran ! Regarde-moi gagner !', win: 'Trop facile ! On remet une pièce dans la machine ?', lose: 'Aïe. Bon… ça repousse.' },
       style: 'blade', aura: '#ff3b3b',
       // regen : ses points de vie remontent tout seuls quand il n'est pas en train de prendre un coup
-      stats: { hp: 940, walk: 4.9, dash: 14.5, jump: 19.5, airJumps: 1, weight: 0.95, power: 0.925, defense: 1.081, regen: 0.05 },
+      stats: { hp: 940, walk: 4.9, dash: 14.5, jump: 19.5, airJumps: 1, weight: 0.95, power: 0.919, defense: 1.088, regen: 0.05 },
       tune: { reach: 0.93 },
       rating: { puissance: 4, vitesse: 5, defense: 3, portee: 4, technique: 5 },
       look: {
@@ -306,7 +306,7 @@
       bio: "Inventeur de génie, Cobalt a construit dans son atelier une armure volante bleu nuit. Ses gants tirent des rayons d'énergie, ses bottes crachent du feu et le cœur lumineux de sa poitrine ne s'éteint jamais.",
       quotes: { intro: 'Systèmes en ligne. Armure prête au combat !', win: 'Calcul terminé : victoire à cent pour cent !', lose: 'Alerte… batterie… faible…' },
       style: 'martial', aura: '#5fe8ff',
-      stats: { hp: 1040, walk: 4.2, dash: 13, jump: 17, airJumps: 1, weight: 1.2, power: 0.998, defense: 1.002 },
+      stats: { hp: 1040, walk: 4.2, dash: 13, jump: 17, airJumps: 1, weight: 1.2, power: 0.996, defense: 1.004 },
       rating: { puissance: 4, vitesse: 3, defense: 4, portee: 5, technique: 4 },
       look: {
         build: 'normal', head: 'mecha', chest: 'armor', armorLimbs: true, palmGlow: true, jets: true, browAngle: 1.6,
@@ -322,7 +322,7 @@
       bio: "Petite trapéziste du Cirque des Étoiles, Mygale a appris des araignées de la forêt l'art de tisser des toiles plus solides que l'acier. Elle saute de toit en toit, colle aux murs… et emballe ses adversaires comme des cadeaux !",
       quotes: { intro: 'Attention, tu vas finir dans ma toile !', win: 'Emballé, c\'est pesé !', lose: 'Ma toile… s\'est déchirée…' },
       style: 'martial', aura: '#ffcf3a',
-      stats: { hp: 960, walk: 5.2, dash: 15, jump: 21, airJumps: 2, weight: 0.9, power: 1.06, defense: 0.943 },
+      stats: { hp: 960, walk: 5.2, dash: 15, jump: 21, airJumps: 2, weight: 0.9, power: 1.059, defense: 0.944 },
       rating: { puissance: 3, vitesse: 5, defense: 2, portee: 4, technique: 5 },
       look: {
         build: 'slim', head: 'spider', chest: 'spider', ponytail: true,
@@ -337,7 +337,7 @@
       quotes: { intro: 'L\'imagination est plus importante que le savoir.', win: 'E = mc² ! Tout est relatif… sauf ma victoire.', lose: 'Hmm… je n\'avais pas prévu cette variable.' },
       style: 'wand', aura: '#9fd8ff',
       normalNames: { L1: 'Coup de Craie', L2: 'Coup de Coude', L3: 'Coup de Pantoufle', H: 'Coup de Pied Quantique', UH: 'Uppercut Relatif', DL: 'Petit Coup Bas', DH: 'Balayette Gravitationnelle', AL: 'Coup de Pied Sauté', AH: 'Chute Libre' },
-      stats: { hp: 960, walk: 4.0, dash: 12, jump: 17, airJumps: 1, weight: 0.95, power: 1.043, defense: 0.959 },
+      stats: { hp: 960, walk: 4.0, dash: 12, jump: 17, airJumps: 1, weight: 0.95, power: 1.002, defense: 0.998 },
       tune: { reach: 1.05 },
       rating: { puissance: 4, vitesse: 2, defense: 3, portee: 5, technique: 5 },
       look: {
@@ -348,11 +348,60 @@
       palettes: [{}, { top: '#4a3a2c', bottom: '#3a2e24', tie: '#2a4a7a' }, { top: '#3a4a6a', bottom: '#2a3448', tie: '#c8a020' }]
     },
     {
+      id: 'momie', name: 'La Momie', short: 'Momie', title: 'Reine des Sables', world: 'Vallée des Rois', home: 'la Vallée des Rois',
+      bio: "Endormie depuis trois mille ans au fond de sa pyramide, cette reine d'Égypte s'est réveillée quand les failles ont fendu son tombeau. Ses bandelettes s'allongent comme des fouets, ses scarabées dorés lui obéissent et le sable du désert danse à son commandement.",
+      quotes: { intro: 'Qui ose troubler le sommeil de la reine ?', win: 'À genoux devant la reine des sables !', lose: 'Je retourne… dans mon sarcophage…' },
+      style: 'martial', aura: '#ffd23f',
+      normalNames: { L1: 'Gifle Royale', L2: 'Revers Bandé', L3: 'Coup de Sandale', H: 'Coup de Pied du Pharaon', UH: 'Lanceur des Sables', AH: 'Chute de Pyramide' },
+      stats: { hp: 1000, walk: 3.9, dash: 11.5, jump: 16.5, airJumps: 1, weight: 1.1, power: 0.976, defense: 1.024 },
+      tune: { reach: 1.05 },
+      rating: { puissance: 4, vitesse: 2, defense: 4, portee: 5, technique: 4 },
+      look: {
+        build: 'slim', head: 'mummy', chest: 'mummy', wraps: true,
+        colors: { skin: '#efe4c8', top: '#efe4c8', bottom: '#efe4c8', sleeve: '#efe4c8', boots: '#ddd0ae', eye: '#5cf2ff', accent: '#d4a017', hat: '#d4a017', lapis: '#1f4fa8', belt: '#d4a017' }
+      },
+      palettes: [{}, { skin: '#d9cba8', top: '#d9cba8', bottom: '#d9cba8', sleeve: '#d9cba8', boots: '#c4b48e', eye: '#7dff8a', lapis: '#1f7a4a' },
+        { skin: '#e4e0ea', top: '#e4e0ea', bottom: '#e4e0ea', sleeve: '#e4e0ea', boots: '#cfc8d8', eye: '#ff6ad5', hat: '#c0c0cc', accent: '#c0c0cc', belt: '#c0c0cc', lapis: '#7a2fb0' }]
+    },
+    {
+      id: 'vampire', name: 'Le Vampire', short: 'Vampire', title: 'Comte de Minuit', world: 'Château des Carpates', home: 'le Château des Carpates',
+      bio: "Il dort le jour dans un cercueil et se réveille quand sonnent les douze coups de minuit. Le Comte se change en nuée de chauves-souris, disparaît dans une brume rouge… et chaque coup qu'il porte lui rend des forces. Son point faible ? L'ail, et les coups de soleil !",
+      quotes: { intro: 'Bonsoir… Tu n\'as pas peur du noir, j\'espère ?', win: 'La nuit m\'appartient ! Mouahahaha !', lose: 'Déjà… le lever du soleil ?' },
+      style: 'martial', aura: '#c8102e',
+      normalNames: { L1: 'Coup de Griffe', L2: 'Double Griffe', L3: 'Coup de Talon', H: 'Revers de Cape', UH: 'Griffe Montante', AL: 'Griffe Plongeante', AH: 'Piqué de Chauve-Souris' },
+      stats: { hp: 960, walk: 4.6, dash: 14, jump: 19, airJumps: 2, weight: 0.92, power: 1.016, defense: 0.984 },
+      rating: { puissance: 3, vitesse: 5, defense: 2, portee: 4, technique: 5 },
+      look: {
+        build: 'slim', head: 'human', hair: 'widow', ears: 'pointy', fangs: true, chest: 'count', browAngle: 2.3,
+        dims: { torso: 64 },
+        cape: { color: '#16121e', inner: '#a3122a', len: 118, collar: true },
+        colors: { skin: '#e2e4ee', hair: '#141018', eye: '#d01a3a', brow: '#141018', top: '#16121e', vest: '#a3122a', inner: '#f4f1e8', accent: '#d4a017', gem: '#e01e3c', bottom: '#16121e', boots: '#0c0a10' }
+      },
+      palettes: [{}, { top: '#2a0a3a', bottom: '#2a0a3a', vest: '#e8c040', 'cape.color': '#2a0a3a', 'cape.inner': '#e8c040', gem: '#7b2fd0' },
+        { top: '#e8e8ee', bottom: '#e8e8ee', vest: '#16121e', 'cape.color': '#f2f2f6', 'cape.inner': '#16121e', hair: '#e8e8ee', brow: '#c8c8d0', boots: '#2a2a33' }]
+    },
+    {
+      id: 'frankenstein', name: 'Frankenstein', title: 'Géant Électrique', world: 'Laboratoire d\'Ingolstadt', home: 'le laboratoire d\'Ingolstadt',
+      bio: "Assemblé pièce par pièce par un savant bien trop curieux, puis réveillé par un coup de foudre, ce géant cousu de partout est plus doux qu'il n'en a l'air : il adore les fleurs et les berceuses. Mais quand l'orage gronde dans sa bobine, sa force devient colossale !",
+      quotes: { intro: 'Grrr… Moi pas méchant… mais moi très fort !', win: 'Hé hé ! Encore un câlin électrique ?', lose: 'Moi… plus… de batterie…' },
+      style: 'martial', aura: '#7df9ff', awakenAura: '#7df9ff',
+      normalNames: { L1: 'Gros Poing', L2: 'Poing Cousu', L3: 'Coup de Botte', H: 'Coup de Pied de Géant', UH: 'Lanceur du Géant', DH: 'Balayette de Géant', AL: 'Genou Volant', AH: 'Double Marteau' },
+      stats: { hp: 1120, walk: 3.4, dash: 10.5, jump: 15, airJumps: 0, weight: 1.45, power: 0.936, defense: 1.068 },
+      rating: { puissance: 5, vitesse: 1, defense: 5, portee: 3, technique: 2 },
+      look: {
+        build: 'titan', head: 'human', hair: 'messy', stitches: true, electrodes: true, chest: 'patchwork', forearmSkin: true, cuffs: '#5a5f66', coil: true, scale: 1.12, browAngle: 2.0,
+        buckle: '#9aa0a8',
+        colors: { skin: '#9fc29a', hair: '#141414', eye: '#2a2a2a', brow: '#141414', top: '#4a4238', sleeve: '#4a4238', inner: '#d8d0b8', bottom: '#3a3530', boots: '#1c1a18', belt: '#2a2018', stitch: '#24321f', copper: '#c87533', core: '#7df9ff' }
+      },
+      palettes: [{}, { top: '#2e3a52', sleeve: '#2e3a52', bottom: '#2a2a30', core: '#ffd23f', patches: ['#5a4a2a', '#4a2a3a', '#2a4a3a'] },
+        { skin: '#b8c4d4', top: '#5a2a2a', sleeve: '#5a2a2a', bottom: '#2a2420', core: '#ff7ad9', stitch: '#2a2a3a' }]
+    },
+    {
       id: 'omega', name: 'Oméga', title: 'Dévoreur de Mondes', world: 'Le Néant',
       bio: "Entité née du vide entre les univers. Oméga a brisé le Cœur des Mondes pour arracher les plus grands guerriers à leur réalité et absorber leur puissance. Rien ne lui résiste… pour l'instant.",
       quotes: { intro: 'Ton monde n\'est qu\'un repas de plus.', win: 'Tout retourne au Néant.', lose: 'Le Néant… est éternel…' },
       style: 'martial', aura: '#ff3df2', boss: true,
-      stats: { hp: 1200, walk: 4.2, dash: 13, jump: 17, airJumps: 1, weight: 1.4, power: 0.877, defense: 1.13 },
+      stats: { hp: 1200, walk: 4.2, dash: 13, jump: 17, airJumps: 1, weight: 1.4, power: 0.856, defense: 1.158 },
       rating: { puissance: 5, vitesse: 3, defense: 5, portee: 5, technique: 4 },
       look: {
         build: 'titan', head: 'void', chest: 'void', armSkin: true, scale: 1.18,

@@ -1,6 +1,6 @@
 # ⚔️ Choc des Légendes — version iPhone
 
-Jeu de combat **en 2D aux graphismes 3D** : 23 combattants, 10 arènes, mode Histoire, Arcade, Survie, Entraînement.
+Jeu de combat **en 2D aux graphismes 3D** : 26 combattants, 10 arènes, mode Histoire, Arcade, Survie, Entraînement.
 Cette version se joue **sans installation** : pas d'App Store, pas de Mac, pas de compte Apple,
 pas de limite de 7 jours.
 
@@ -8,20 +8,26 @@ pas de limite de 7 jours.
 
 **https://arstelvio.github.io/iCombat/**
 
-## 🆕 Trois nouveaux combattants
+## 🆕 Trois monstres légendaires
 
 Jouables tout de suite, sans rien débloquer :
 
-- **🤖 Cobalt** — un inventeur dans une armure volante bleu nuit : rayons d'énergie tirés des gants, réacteurs
-  dans les bottes, mini-missiles et, en Ultime, le Rayon du Cœur.
-- **🕷️ Mygale** — une trapéziste-araignée : boules de toile, balancier au bout d'un fil et filet géant qui
-  emprisonne l'adversaire dans un cocon avant de le ramener jusqu'à elle.
-- **🧪 Einstein** — le célèbre savant se bat à la craie : la formule E = mc², une horloge qui ralentit le temps,
-  une pluie de formules et, en Ultime, la Vitesse de la Lumière.
+- **🏺 La Momie** — une reine d'Égypte réveillée après trois mille ans : nuée de scarabées dorés, fouet de
+  bandelettes qui attrape l'adversaire et le ramène, geyser et tempête de sable et, en Ultime, la Malédiction
+  du Pharaon qui momifie l'adversaire.
+- **🦇 Le Vampire** — un comte à la grande cape noire et rouge : chauves-souris, vol plané qui lui rend des
+  forces, forme de brume pour réapparaître dans le dos et, en Ultime, la Nuit Éternelle.
+- **🧟 Frankenstein** — le géant du roman de Mary Shelley, cousu de toutes pièces et rechargé à l'électricité :
+  lancer de rocher, charge du géant, câlin électrique (une saisie qui traverse la garde) et surcharge qui le
+  rend encore plus fort.
 
-Ils rejoignent les invités précédents, **🎩 Napoléon**, **🌩️ Zeus** et **🩸 Rouge Immortel**. Les 23 combattants
-sont maintenant tous à égalité : dans les simulations (l'ordinateur contre lui-même), chacun gagne environ un
-combat sur deux.
+Ils rejoignent les invités précédents, **🎩 Napoléon**, **🌩️ Zeus**, **🩸 Rouge Immortel**, **🤖 Cobalt**,
+**🕷️ Mygale** et **🧪 Einstein**. Les 26 combattants sont tous à égalité : dans les simulations (l'ordinateur
+contre lui-même), chacun gagne environ un combat sur deux.
+
+Aussi dans cette version : les attaques qui tombent du ciel (Grande Batterie de Napoléon, Pluie de Formules
+d'Einstein, Pluie d'Étoiles…) se répartissent sur l'adversaire au lieu de tomber au hasard : elles ne peuvent
+plus rater entièrement leur cible.
 
 ## 🌐 Nouveau : jouer en ligne
 

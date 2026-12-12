@@ -489,10 +489,14 @@
       spawn: [],
       ai: { role: 'zone', min: 0, max: 9999 }
     };
+    const spread = o.spread || 160;
     for (let i = 0; i < n; i++) {
+      // points de chute répartis sur toute la zone (suite du nombre d'or) plutôt que tirés au hasard :
+      // le premier tombe droit sur l'adversaire et la pluie ne peut plus tomber entièrement à côté
+      const u = (0.5 + i * 0.6180339887) % 1;
       def.spawn.push({ f: st + i * every, fn: (f, b) => {
         const a = f.opp;
-        const x = a.x + U.rand(-(o.spread || 160), o.spread || 160) + a.vx * 8;
+        const x = a.x + (2 * u - 1) * spread + U.rand(-1, 1) * spread / n + a.vx * 8;
         const pr = new (Proj().Projectile)(b, f, {
           kind: o.vis || 'star', x: x - (o.slant || 0) * f.facing, y: -900, vx: (o.slant || 0) * f.facing / 50, vy: o.speed || 16, r: o.r || 18,
           text: o.texts ? U.choice(o.texts) : null, trail: o.trail,
@@ -1021,7 +1025,7 @@
       ai: { role: 'poke', min: 30, max: 190 } }),
     U: pillars({ name: 'Faisceau Lumineux', count: 1, from: 'self', first: 80, delay: 8, hold: 10, ready: 'crouch', pose: 'cast_up', width: 105, life: 16, interval: 5, dmg: 24, color: LIGHT, style: 'light', invuln: [0, 11], glowWeapon: true, ai: { role: 'anti', min: 0, max: 200 } }),
     D: reflector({ name: 'Bouclier Quantique', style: 'sphere', pose: 'cast1', window: 24, color: CHALK }),
-    S: rain({ name: 'Pluie de Formules', kind: 'super', cost: 100, count: 10, every: 5, vis: 'formule', texts: FORMULES, color: CHALK, dmg: 26, r: 16, spread: 170, speed: 13, ready: 'cast1_r', pose: 'cast_up', sfx: 'magic' }),
+    S: rain({ name: 'Pluie de Formules', kind: 'super', cost: 100, count: 10, every: 5, vis: 'formule', texts: FORMULES, color: CHALK, dmg: 17, r: 16, explode: 40, spread: 120, speed: 13, ready: 'cast1_r', pose: 'cast_up', sfx: 'magic' }),
     X: rushLock({ name: 'Vitesse de la Lumière', hits: 10, totalDmg: 335, seq: 72, dash: 14, speed: 22, color: LIGHT,
       onLock: (f, a, b) => { b.flash('#ffffff', 0.5); FX.text(a.x, a.y - 250, 'E = mc² !', LIGHT, 40, 60); },
       step: (f, a, b, k) => {
@@ -1033,6 +1037,127 @@
         if (k % 12 === 0) FX.text(a.x + U.rand(-70, 70), a.y - 200 - U.rand(0, 60), U.choice(FORMULES), '#ffffff', 26, 30);
       },
       finish: (f, a) => { f.y = 0; f.facing = a.x > f.x ? 1 : -1; } })
+  });
+
+  // --- La Momie : reine d'Égypte réveillée, bandelettes vivantes, scarabées dorés et sable du désert
+  const SAND = '#e8c872', LINEN = '#efe4c8', SCARAB = '#ffd23f';
+  // momification : la cible reste emmaillotée tant qu'elle est sonnée (pull : ramenée devant la Momie)
+  const wrap = (a, t, b, stun, pull) => b.addEntity(new (Proj().Cocoon)(b, a, { target: t, life: stun + 4, pull, style: 'bandage' }));
+  const lash = (f, len) => { const h = f.jointWorld('hand1'); FX.strap(h[0], h[1], h[0] + f.facing * len, h[1] + 4, 2, f.zl || 0); };
+  SPECIALS.momie = () => {
+    const k = {
+      N: projectile({ name: 'Nuée de Scarabées', vis: 'scarabee', count: 3, every: 6, startup: 11, recovery: 18, speed: 11, dmg: 16, r: 11, homing: 0.28, randomY: 1.2, joint: 'hand1', ready: 'cast1_r', pose: 'cast1', color: SCARAB, fixedColor: SCARAB, sfx: 'magic', air: true, airAngle: 0.5 }),
+      // le fouet de bandelettes attrape l'adversaire de loin et le ramène devant elle
+      F: { name: 'Fouet de Bandelettes', kind: 'special', anim: [['cast1_r', 10], ['cast1', 4], ['cast1', 12], ['idle', 12]], frames: 38, sfx: [[10, 'whoosh']],
+        hits: [hit({ f0: 11, f1: 16, box: [30, -185, 255, 90], dmg: 46, stun: 30, kb: [2, 0], hitstop: 8, sfx: 'hit_heavy',
+          fxHit: (a, t, b, stun) => { wrap(a, t, b, stun, 16); FX.text(t.x, t.y - t.height() - 30, 'ATTRAPÉ !', LINEN, 28, 40); } })],
+        onFrame: (f, b, fr) => { if (fr >= 10 && fr < 18) lash(f, 285 * Math.min(1, (fr - 9) / 4)); },
+        cancel: { from: 14, to: 34, on: 'hit', into: ['super'] },
+        ai: { role: 'poke', min: 100, max: 290 } },
+      U: pillars({ name: 'Geyser de Sable', count: 1, from: 'self', first: 85, delay: 8, hold: 10, ready: 'crouch', pose: 'cast_up', width: 112, life: 16, interval: 5, dmg: 24, color: SAND, style: 'sand', sfx: 'magic', invuln: [0, 11], ai: { role: 'anti', min: 0, max: 200 } }),
+      D: counter({ name: 'Malédiction du Sarcophage', pose: 'block', color: SCARAB, window: 22,
+        onCounter: (f, a, b) => {
+          a.state = 'stun'; a.st = 0; a.stunTime = 30; a.move = null; a.vx = 0; a.stunPose = 'grabbed';
+          wrap(f, a, b, 30);
+          FX.text(a.x, a.y - a.height() * 0.45, 'MOMIFIÉ !', LINEN, 28, 45); play('dark');
+          f.startMove(f.moves._CS);
+        } }),
+      _CS: counterStrike({ name: 'Colère de la Reine', dmg: 82 }),
+      // une tornade de sable avance lentement et frappe plusieurs fois
+      S: projectile({ name: 'Tempête du Désert', kind: 'super', cost: 100, cine: true, vis: 'tornade', startup: 14, recovery: 20, speed: 7, dmg: 30, hits: 4, interval: 8, r: 50, w: 120, h: 240, ground: true, life: 140,
+        joint: 'hands', ready: 'cast_r', pose: 'cast', color: SAND, fixedColor: SAND, sfx: 'magic', hitSfx: 'hit_heavy', invuln: [0, 16], strength: 5, pierce: true, noAwake: true, ai: { role: 'zone', min: 0, max: 9999 } }),
+      X: rushLock({ name: 'Malédiction du Pharaon', hits: 8, totalDmg: 330, seq: 72, dash: 14, box: [20, -200, 300, 200], ready: 'cast1_r', pose: 'cast1', color: SCARAB,
+        anim: [['cast1_r', 6], ['cast1', 14], ['cast_up', 72], ['idle', 28]], aiRange: 320,
+        onLock: (f, a, b) => { wrap(f, a, b, 80); b.flash('#3a2a10', 0.45); FX.text(a.x, a.y - 250, 'MOMIFIÉ !', LINEN, 40, 60); },
+        hold: (f, a, b, n) => {
+          // la reine soulève sa proie emmaillotée au milieu d'un tourbillon de sable
+          a.x = U.lerp(a.x, f.x + f.facing * 150, 0.1); a.y = U.lerp(a.y, -110, 0.06);
+          if (n % 2 === 0) FX.ember(a.x + U.rand(-130, 130), a.y - U.rand(0, 230), U.choice([SAND, '#c9a050', SCARAB]), U.rand(-3, 3), -U.rand(1, 4), U.rand(3, 6), 20);
+          if (n % 3 === 0) lash(f, Math.abs(a.x - f.x));
+        },
+        step: (f, a) => { FX.energyBurst(a.x, a.y - 100, SCARAB, 10, 8); },
+        finish: (f, a) => { FX.explosion(a.x, a.y - 80, 120, SAND); play('explosion'); FX.text(a.x, a.y - 240, 'AU SARCOPHAGE !', SCARAB, 36, 60); } })
+    };
+    // pendant la ruée, les bandelettes filent vers l'adversaire
+    const x = k.X.onFrame;
+    k.X.onFrame = (f, b, fr) => { x(f, b, fr); if (fr >= 6 && fr < 20 && !f.md.locked) lash(f, 300 * Math.min(1, (fr - 5) / 5)); };
+    return k;
+  };
+
+  // --- Le Vampire : chauves-souris, brume rouge, et chaque morsure lui rend des forces
+  const BLOOD = '#c8102e', MIST = '#a3122a';
+  // une partie des dégâts infligés revient au Comte en points de vie
+  const drain = (f, n) => {
+    const g = Math.min(n, f.maxHp - f.hp);
+    if (g <= 0) return;
+    f.hp += g;
+    FX.text(f.x, f.y - f.height() - 40, '+' + Math.round(g), '#ff6a8a', 28, 40);
+    FX.glow(f.x, f.y - 100, 170, BLOOD, 10);
+  };
+  SPECIALS.vampire = () => ({
+    N: projectile({ name: 'Nuée de Chauves-Souris', vis: 'chauvesouris', count: 3, every: 6, startup: 11, recovery: 19, speed: 12, dmg: 18, r: 13, wave: 12, joint: 'hand1', ready: 'cast1_r', pose: 'cast1', color: BLOOD, fixedColor: BLOOD, sfx: 'dark', air: true, airAngle: 0.5 }),
+    // il fond sur l'adversaire, cape déployée, et lui vole un peu de vie
+    F: Object.assign(dashStrike({ name: 'Vol du Vampire', startup: 9, dash: 15, speed: 16, vy: 0, dmg: 62, ready: 'jump', pose: 'fly', anim: [['jump', 9], ['fly', 15], ['fall', 14]], air: true, kb: [11, -5], launch: true, trailColor: BLOOD, recovery: 14, sfx: 'whoosh' }),
+      { onHit: (f) => { f.vx *= 0.25; drain(f, 24); } }),
+    U: rising({ name: 'Tourbillon de Cape', dmg: 80, pose: 'spin2', ready: 'crouch', multi: 4, vy: 18, vx: 3, trail: true, trailColor: BLOOD, box: [-60, -225, 145, 225] }),
+    // il se dissout en brume rouge et réapparaît dans le dos de l'adversaire
+    D: teleport({ name: 'Forme de Brume', where: 'behind', gap: 12, after: 16, pose: 'crouch', endPose: 'dash_punch', color: MIST, sfx: 'dark', strike: { dmg: 44, box: [-10, -195, 120, 195] }, aiRole: 'approach' }),
+    S: projectile({ name: 'Nuée de la Nuit', kind: 'super', cost: 100, cine: true, vis: 'chauvesouris', count: 8, every: 4, startup: 12, recovery: 18, speed: 13, dmg: 22, r: 14, randomY: 2.2, homing: 0.8, scale: 1.2,
+      joint: 'hands', ready: 'cast_r', pose: 'cast', color: BLOOD, fixedColor: BLOOD, sfx: 'dark', invuln: [0, 14], noAwake: true, ai: { role: 'zone', min: 0, max: 9999 } }),
+    X: rushLock({ name: 'Nuit Éternelle', hits: 8, totalDmg: 330, seq: 72, dash: 15, speed: 19, ready: 'jump', pose: 'fly', color: BLOOD, air: true,
+      anim: [['jump', 6], ['fly', 15], ['fly', 72], ['idle', 28]],
+      onLock: (f, a, b) => { b.flash('#12001a', 0.7); FX.text(a.x, a.y - 250, 'NUIT ÉTERNELLE !', '#ff6a8a', 38, 60); },
+      hold: (f, a, b, n) => {
+        // la nuit tombe : la cible est soulevée dans un tourbillon de chauves-souris
+        const ang = n * 0.22;
+        f.x = a.x + Math.cos(ang) * 120; f.y = Math.min(0, a.y - 50 + Math.sin(ang) * 70); f.facing = a.x > f.x ? 1 : -1;
+        a.y = U.lerp(a.y, -150, 0.07);
+        if (n % 3 === 0) FX.ember(a.x + U.rand(-150, 150), a.y - U.rand(0, 230), U.choice([BLOOD, '#5a1a6a', '#ff6a8a']), U.rand(-4, 4), -U.rand(0, 3), U.rand(4, 7), 18);
+      },
+      step: (f, a, b) => { FX.slashArc(a.x, a.y - 110, U.choice([-1, 1]), 80, -2.2, 0.8, '#ff5a7a', 11, 8); drain(f, 12); },
+      finish: (f, a) => { f.y = 0; f.facing = a.x > f.x ? 1 : -1; FX.energyBurst(a.x, a.y - 100, BLOOD, 24, 12); } })
+  });
+
+  // --- Frankenstein : géant cousu de partout, force colossale et électricité
+  const VOLT = '#7df9ff';
+  const sparks = (f, n, r) => { for (let i = 0; i < (n || 1); i++) FX.lightning(f.x + U.rand(-r, r), f.y - U.rand(40, 220), f.x + U.rand(-r, r), f.y - U.rand(10, 170), '#c8fbff', 2, 4); };
+  SPECIALS.frankenstein = () => ({
+    // il arrache un rocher du sol et le lance en cloche
+    N: projectile({ name: 'Lancer de Rocher', vis: 'rocher', startup: 17, recovery: 24, speed: 9.5, vy: -4.5, grav: 0.24, dmg: 62, r: 22, joint: 'hands', ready: 'b_over_r', pose: 'b_over', sfx: 'whoosh_heavy', hitSfx: 'hit_heavy', fixedColor: '#8a7a66', strength: 3, life: 120, noAwake: true, ai: { role: 'zone', min: 200, max: 540 } }),
+    F: dashStrike({ name: 'Charge du Géant', startup: 11, dash: 15, speed: 13, dmg: 64, armor: 1, ready: 'shoulder', pose: 'shoulder', kb: [14, -5], launch: true, trailColor: VOLT, hitSfx: 'hit_heavy', spark: 'big',
+      onFrame: (f, b, fr) => { if (fr >= 10 && fr < 26 && fr % 4 === 0) { play('footstep'); sparks(f, 1, 40); } } }),
+    U: rising({ name: 'Uppercut Électrique', dmg: 92, vy: 14, vx: 2, trail: true, trailColor: VOLT, fx: (f) => sparks(f, 1, 50) }),
+    // un gros câlin… électrique ! (saisie de près, puis décharges et projection)
+    D: { name: 'Câlin Électrique', kind: 'special', anim: [['grab', 8], ['choke', 46], ['toss', 10], ['idle', 12]], frames: 76,
+      onFrame: (f, b, fr) => {
+        const a = f.opp, md = f.md;
+        if (fr === 8) {
+          const d = (a.x - f.x) * f.facing;
+          if (d > -20 && d < 150 && a.onGround && !a.invulnerable() && a.state !== 'ko' && a.state !== 'locked') {
+            b.lock(f, a); md.locked = true; play('lightning');
+            FX.text(a.x, a.y - a.height() - 30, 'CÂLIN ÉLECTRIQUE !', VOLT, 30, 45);
+          } else { f.mf = 62; return; }
+        }
+        if (md.locked) {
+          a.x = U.lerp(a.x, f.x + f.facing * 70, 0.3); a.y = U.lerp(a.y, -30, 0.2);
+          if (fr % 3 === 0) FX.lightning(a.x + U.rand(-40, 40), a.y - U.rand(30, 190), f.x + U.rand(-20, 20), f.y - U.rand(60, 180), VOLT, 2, 4);
+          if (fr > 10 && fr < 52 && fr % 10 === 0) b.autoHit(f, a, { dmg: 18, sfx: 'hit_light', spark: 'small', color: VOLT });
+          if (fr === 54) { b.release(f, a, hit({ dmg: 46, kb: [14, -10], launch: true, kd: true, hitstop: 12, sfx: 'hit_heavy', unblockable: true })); md.locked = false; }
+        }
+      },
+      ai: { role: 'grab', min: 0, max: 140 } },
+    // surcharge : la bobine s'emballe, le géant devient plus fort et plus rapide pendant quinze secondes
+    S: transform({ name: 'Surcharge Électrique', color: VOLT, duration: 900 }),
+    S2: stream({ name: 'Décharge Géante', kind: 'super', cost: 100, cine: true, style: 'lightning', len: 430, width: 70, dur: 44, dmg: 11, interval: 4, color: VOLT, joint: 'hands', sfx: 'lightning', ready: 'cast_r', pose: 'cast', invuln: [0, 14], ai: { role: 'zone', min: 0, max: 400 } }),
+    X: rushLock({ name: 'Pleine Puissance', hits: 6, totalDmg: 345, seq: 70, dash: 18, speed: 14, ready: 'shoulder', pose: 'shoulder', color: VOLT,
+      onLock: (f, a, b) => { b.flash('#e8ffff', 0.6); play('lightning'); FX.text(f.x, f.y - f.height() - 40, 'PLEINE PUISSANCE !', VOLT, 40, 60); },
+      hold: (f, a, b, n) => {
+        // la foudre tombe sur le géant et traverse sa proie
+        a.y = U.lerp(a.y, -60, 0.08);
+        if (n % 4 === 0) { FX.lightning(f.x + U.rand(-30, 30), -900, f.x, f.y - 160, '#e8ffff', 3, 6); FX.lightning(f.x, f.y - 120, a.x, a.y - 100, VOLT, 3, 5); }
+      },
+      step: (f, a, b) => { b.shake(8); FX.slashArc(a.x, a.y - 100, f.facing, 90, -2.0, 0.9, VOLT, 14, 8); },
+      finish: (f, a, b) => { FX.explosion(a.x, a.y - 80, 140, VOLT); b.flash('#ffffff', 0.5); } })
   });
 
   // Héros personnalisé (« Crée ton héros ») : la panoplie de son pouvoir, aux couleurs de son aura,
@@ -1136,15 +1261,16 @@
     const N = styleNormals(style, ch);
     const moves = Object.assign({}, N, COMMON(), SPECIALS[ch.id] ? SPECIALS[ch.id](f) : ch.custom ? SPECIALS.hero(f) : SPECIALS.kairo());
     // Ajustements selon le gabarit
-    const slow = style === 'heavy' || ch.id === 'godefroy' || ch.id === 'noctis' ? 1.12 : ch.id === 'kage' || ch.id === 'lumi' ? 0.9 : 1;
-    const dmgK = style === 'heavy' || ch.id === 'godefroy' || ch.id === 'noctis' ? 1.12 : ch.id === 'kage' ? 0.92 : style === 'tiny' ? 0.85 : 1;
+    const big = style === 'heavy' || ch.id === 'godefroy' || ch.id === 'noctis' || ch.id === 'frankenstein';
+    const slow = big ? 1.12 : ch.id === 'kage' || ch.id === 'lumi' ? 0.9 : 1;
+    const dmgK = big ? 1.12 : ch.id === 'kage' ? 0.92 : style === 'tiny' ? 0.85 : 1;
     ['L1', 'L2', 'L3', 'H', 'UH', 'DL', 'DH', 'AL', 'AH'].forEach((k) => { scaleMove(moves[k], slow); tune(moves[k], { dmg: dmgK }); });
     if (style === 'heavy') {
       moves.H.armor = [4, 12, 1];
       moves.H.name = 'Taille Tronçonneuse';
       moves.H.hits[0].multi = 3; moves.H.hits[0].f1 += 4; moves.H.hits[0].dmg = 32; moves.H.sfx = [[8, 'chainsaw']];
     }
-    if (ch.id === 'godefroy' || ch.id === 'noctis') moves.H.armor = [3, 12, 1];
+    if (ch.id === 'godefroy' || ch.id === 'noctis' || ch.id === 'frankenstein') moves.H.armor = [3, 12, 1];
     if (ch.tune) ['L1', 'L2', 'L3', 'H', 'UH', 'DL', 'DH', 'AL', 'AH'].forEach((k) => tune(moves[k], ch.tune));
     // Normalisation : durée totale & identifiants
     for (const id in moves) {

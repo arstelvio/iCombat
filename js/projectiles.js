@@ -100,6 +100,10 @@
       else if (k === 'foudre') FX.ember(this.x - this.vx * 1.5, this.y + U.rand(-8, 8), this.color, -this.vx * 0.05, U.rand(-1, 1), 5, 10);
       else if (k === 'repulseur') FX.ember(this.x - this.vx * 1.2, this.y + U.rand(-6, 6), this.color, -this.vx * 0.05, U.rand(-0.5, 0.5), 6, 10);
       else if (k === 'missile') { FX.smoke(this.x - this.vx * 1.5, this.y - this.vy * 1.5, 5, '#9a9aa4', 16, 0, -0.2); FX.ember(this.x - this.vx, this.y - this.vy, '#ff9a3c', 0, 0, 5, 6); }
+      else if (k === 'tornade') { FX.dust(this.x + U.rand(-30, 30), 0, -this.dir, 1, true); FX.ember(this.x + U.rand(-this.w * 0.4, this.w * 0.4), this.y + U.rand(-this.h * 0.4, this.h * 0.3), '#f2d48a', U.rand(-2, 2), -U.rand(0.5, 2.5), 3, 14); }
+      else if (k === 'scarabee') FX.ember(this.x - this.vx * 1.2, this.y + U.rand(-4, 4), '#ffd23f', -this.vx * 0.05, U.rand(-0.4, 0.4), 3.5, 9);
+      else if (k === 'chauvesouris') { if (this.age % 6 === 0) FX.ember(this.x - this.vx * 1.5, this.y + U.rand(-6, 6), '#ff3a5a', -this.vx * 0.05, U.rand(-0.5, 0.5), 3, 10); }
+      else if (k === 'rocher') { if (this.age % 4 === 0) FX.smoke(this.x - this.vx, this.y - this.vy, 6, '#8a7a66', 14, 0, -0.2); }
       else if (k === 'formule') FX.ember(this.x - this.vx * 2 + U.rand(-14, 14), this.y + U.rand(-10, 10), '#f4f8ff', -this.vx * 0.04, U.rand(0.2, 1), 2.5, 16);
       else if (k === 'snake') { /* rien */ }
       else if (k === 'wave') FX.dust(this.x, 0, this.dir, 1);
@@ -491,6 +495,83 @@
       ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(Math.cos(-p.age * 0.6) * r * 0.78, Math.sin(-p.age * 0.6) * r * 0.78); ctx.stroke();
       ctx.restore();
     },
+    // scarabée doré de la Momie : carapace fendue, petite tête, pattes qui gigotent
+    scarabee(ctx, p) {
+      const r = p.r * p.scale;
+      ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(Math.atan2(p.vy, p.vx));
+      ctx.globalCompositeOperation = 'lighter'; glow(ctx, 0, 0, r * 4, p.color, 0.55); ctx.globalCompositeOperation = 'source-over';
+      ctx.strokeStyle = '#2a1c06'; ctx.lineWidth = 2; ctx.lineCap = 'round';
+      const wig = Math.sin(p.age * 0.9) * 0.35;
+      ctx.beginPath();
+      for (const s of [1, -1]) for (let i = 0; i < 3; i++) { const x = r * (0.45 - i * 0.45); ctx.moveTo(x, 0); ctx.lineTo(x + r * 0.3 * (i % 2 ? wig : -wig), s * r * 1.05); }
+      ctx.stroke();
+      ctx.fillStyle = '#1f4fa8'; ctx.beginPath(); ctx.ellipse(r * 0.95, 0, r * 0.38, r * 0.34, 0, 0, PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#e8b21e'; ctx.beginPath(); ctx.ellipse(0, 0, r * 0.95, r * 0.72, 0, 0, PI * 2); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(-r * 0.9, 0); ctx.lineTo(r * 0.55, 0); ctx.stroke();
+      ctx.fillStyle = 'rgba(255,255,255,0.75)'; ctx.beginPath(); ctx.ellipse(r * 0.15, -r * 0.35, r * 0.35, r * 0.12, 0, 0, PI * 2); ctx.fill();
+      ctx.restore();
+    },
+    // tornade de sable : anneaux qui tournent et s'évasent vers le haut, grains qui volent
+    tornade(ctx, p) {
+      const s = p.scale, h = p.h * s, w = p.w * s, k = Math.min(1, p.age / 6, p.life / 8);
+      ctx.save(); ctx.translate(p.x, p.y + h * 0.5);
+      ctx.globalAlpha = k;
+      ctx.globalCompositeOperation = 'lighter'; glow(ctx, 0, -h * 0.5, h * 1.1, '#e8c872', 0.35); ctx.globalCompositeOperation = 'source-over';
+      const n = 9;
+      for (let i = 0; i < n; i++) {
+        const t = i / (n - 1), y = -t * h, rx = w * (0.16 + 0.42 * t), ry = 6 + 10 * t;
+        const off = Math.sin(p.age * 0.35 + i * 0.9) * w * 0.12 * (0.4 + t);
+        ctx.fillStyle = i % 2 ? 'rgba(214,170,92,0.75)' : 'rgba(242,212,138,0.8)';
+        ctx.strokeStyle = 'rgba(110,78,34,0.8)'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.ellipse(off, y, rx, ry, 0, 0, PI * 2); ctx.fill(); ctx.stroke();
+        ctx.strokeStyle = 'rgba(255,240,200,0.8)'; ctx.lineWidth = 2.5;
+        const a0 = p.age * 0.5 + i;
+        ctx.beginPath(); ctx.ellipse(off, y, rx * 0.8, ry * 0.7, 0, a0, a0 + 1.6); ctx.stroke();
+      }
+      ctx.fillStyle = 'rgba(120,90,50,0.9)';
+      for (let i = 0; i < 10; i++) {
+        const a = p.age * 0.3 + i * 2.4, t = (i * 0.37 + p.age * 0.01) % 1;
+        ctx.beginPath(); ctx.arc(Math.cos(a) * w * (0.2 + 0.4 * t), -t * h, 3, 0, PI * 2); ctx.fill();
+      }
+      ctx.restore();
+    },
+    // chauve-souris : ailes qui battent, yeux rouges
+    chauvesouris(ctx, p) {
+      const r = p.r * p.scale, flap = Math.sin(p.age * 0.8);
+      ctx.save(); ctx.translate(p.x, p.y);
+      if (p.vx < 0) ctx.scale(-1, 1);
+      ctx.globalCompositeOperation = 'lighter'; glow(ctx, 0, 0, r * 4, '#c0204a', 0.4); ctx.globalCompositeOperation = 'source-over';
+      ctx.fillStyle = '#2a1238'; ctx.strokeStyle = '#0c0410'; ctx.lineWidth = 1.5; ctx.lineJoin = 'round';
+      for (const s of [1, -1]) {
+        const tip = -r * (0.4 + flap * 0.9);
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.quadraticCurveTo(-r * 0.4, s * r * 0.3 + tip * 0.6, -r * 0.2, s * r * 1.6 + tip);
+        ctx.lineTo(-r * 0.55, s * r * 1.15 + tip * 0.6);
+        ctx.lineTo(-r * 0.75, s * r * 1.35 + tip * 0.5);
+        ctx.lineTo(-r * 0.9, s * r * 0.75 + tip * 0.3);
+        ctx.quadraticCurveTo(-r * 0.6, s * r * 0.3, 0, 0);
+        ctx.fill(); ctx.stroke();
+      }
+      ctx.beginPath(); ctx.ellipse(0, 0, r * 0.55, r * 0.4, 0, 0, PI * 2); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.arc(r * 0.5, 0, r * 0.32, 0, PI * 2); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(r * 0.45, -r * 0.2); ctx.lineTo(r * 0.5, -r * 0.6); ctx.lineTo(r * 0.62, -r * 0.25); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(r * 0.45, r * 0.2); ctx.lineTo(r * 0.5, r * 0.6); ctx.lineTo(r * 0.62, r * 0.25); ctx.fill();
+      ctx.fillStyle = '#ff3a3a';
+      ctx.beginPath(); ctx.arc(r * 0.66, -r * 0.1, r * 0.08, 0, PI * 2); ctx.arc(r * 0.66, r * 0.1, r * 0.08, 0, PI * 2); ctx.fill();
+      ctx.restore();
+    },
+    // gros rocher arraché du sol, fendu et poussiéreux
+    rocher(ctx, p) {
+      const r = p.r * p.scale;
+      ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.spin * 0.25);
+      ctx.fillStyle = '#7a6a58'; ctx.strokeStyle = '#160d1f'; ctx.lineWidth = 3; ctx.lineJoin = 'round';
+      ctx.beginPath(); ctx.moveTo(-r, -r * 0.3); ctx.lineTo(-r * 0.45, -r * 0.95); ctx.lineTo(r * 0.35, -r); ctx.lineTo(r, -r * 0.35); ctx.lineTo(r * 0.85, r * 0.55); ctx.lineTo(r * 0.1, r); ctx.lineTo(-r * 0.75, r * 0.75); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#9a8a74'; ctx.beginPath(); ctx.moveTo(-r * 0.45, -r * 0.8); ctx.lineTo(r * 0.3, -r * 0.85); ctx.lineTo(r * 0.1, -r * 0.3); ctx.lineTo(-r * 0.5, -r * 0.25); ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = '#3a2e22'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(-r * 0.2, -r * 0.1); ctx.lineTo(r * 0.25, r * 0.2); ctx.lineTo(r * 0.15, r * 0.6); ctx.moveTo(r * 0.25, r * 0.2); ctx.lineTo(r * 0.6, r * 0.1); ctx.stroke();
+      ctx.restore();
+    },
     rock(ctx, p) {
       ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.spin * 0.2);
       ctx.fillStyle = '#6a5a4a'; ctx.strokeStyle = '#160d1f'; ctx.lineWidth = 2;
@@ -645,6 +726,18 @@
         const w = this.width * (0.8 + Math.sin(this.age * 0.8) * 0.1) * k;
         if (this.style === 'lightning') {
           for (let i = 0; i < 3; i++) FX.drawBolt(ctx, { x: this.x + U.rand(-10, 10), y: this.top, x2: this.x + U.rand(-w * 0.3, w * 0.3), y2: 0, seed: this.age * 3 + i, color: this.color, width: 4 }, k);
+        } else if (this.style === 'sand') {
+          // geyser de sable : une colonne opaque qui jaillit du sol, plus large en haut, avec des grains
+          ctx.globalCompositeOperation = 'source-over';
+          const hgt = Math.min(1, this.age / 4) * 520;
+          for (let i = 0; i < 7; i++) {
+            const t = i / 6, y = -t * hgt, wob = Math.sin(this.age * 0.7 + i) * w * 0.08;
+            ctx.fillStyle = i % 2 ? U.rgba(this.color, 0.85 * k) : U.rgba(U.shade(this.color, -0.18), 0.85 * k);
+            ctx.beginPath(); ctx.ellipse(this.x + wob, y, w * (0.45 + t * 0.35), 26 + t * 18, 0, 0, PI * 2); ctx.fill();
+          }
+          ctx.fillStyle = 'rgba(110,80,40,' + (0.8 * k) + ')';
+          for (let i = 0; i < 12; i++) { const a = this.age * 0.4 + i * 1.7; ctx.beginPath(); ctx.arc(this.x + Math.cos(a) * w * 0.6, -((i * 47 + this.age * 9) % hgt), 3.5, 0, PI * 2); ctx.fill(); }
+          ctx.globalCompositeOperation = 'lighter';
         } else {
           const g = ctx.createLinearGradient(this.x - w, 0, this.x + w, 0);
           g.addColorStop(0, U.rgba(this.color, 0)); g.addColorStop(0.35, U.rgba(this.color, 0.7)); g.addColorStop(0.5, 'rgba(255,255,255,0.95)'); g.addColorStop(0.65, U.rgba(this.color, 0.7)); g.addColorStop(1, U.rgba(this.color, 0));
@@ -685,6 +778,7 @@
       this.dead = false; this.age = 0;
       this.isCocoon = true;
       this.pull = o.pull || 0; // traction vers le lanceur (pixels par image), 0 : aucune
+      this.style = o.style || 'web'; // 'web' : toile d'araignée ; 'bandage' : bandelettes de momie
     }
     hitbox() { return null; }
     update() {
@@ -695,7 +789,11 @@
         const dx = a.x - t.x, gap = 115;
         if (Math.abs(dx) > gap) {
           t.x += Math.sign(dx) * Math.min(this.pull, Math.abs(dx) - gap); t.vx = 0;
-          if (this.age % 2 === 0) { const h = a.jointWorld('hand1'); FX.webLine(h[0], h[1], t.x, t.y - t.height() * 0.5, 3, t.zl || 0); }
+          if (this.age % 2 === 0) {
+            const h = a.jointWorld('hand1');
+            if (this.style === 'bandage') FX.strap(h[0], h[1], t.x, t.y - t.height() * 0.5, 3, t.zl || 0);
+            else FX.webLine(h[0], h[1], t.x, t.y - t.height() * 0.5, 3, t.zl || 0);
+          }
         }
       }
       this.x = t.x; this.y = t.y; this.zl = t.zl || 0;
@@ -705,6 +803,19 @@
     draw(ctx) {
       const h = this.target.height(), k = Math.min(1, this.age / 4, this.life / 6);
       ctx.globalAlpha = k;
+      if (this.style === 'bandage') {
+        // bandelettes enroulées en spirale autour de la cible
+        ctx.lineCap = 'round';
+        for (let i = 0; i < 6; i++) {
+          const y = this.y - h * (0.12 + i * 0.15), tilt = i % 2 ? 0.28 : -0.28;
+          for (const [col, wd] of [['#3a2e1c', 11], ['#efe4c8', 7.5]]) {
+            ctx.strokeStyle = col; ctx.lineWidth = wd;
+            ctx.beginPath(); ctx.ellipse(this.x, y, h * 0.2, 8, tilt, 0, PI * 2); ctx.stroke();
+          }
+        }
+        ctx.globalAlpha = 1;
+        return;
+      }
       web(ctx, this.x, this.y - h * 0.5, h * 0.33, h * 0.55, 0.2, 10, 3);
       ctx.strokeStyle = 'rgba(255,255,255,0.85)'; ctx.lineWidth = 3;
       for (let i = 0; i < 5; i++) {

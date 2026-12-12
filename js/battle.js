@@ -130,8 +130,9 @@
     flash(color, a) { this.flashFx = { color, a: a || 0.5 }; }
     say(text, sub, dur, color, size) { this.announce = { text, sub, t: 0, dur: dur || 70, color: color || '#ffd23f', size: size || 1 }; }
     emit(type, data) { this.events.push(Object.assign({ type }, data)); }
-    // Voix (pas pendant les démonstrations du menu)
+    // Voix et vibrations : pas pendant les démonstrations qui tournent derrière les menus
     voice(text, opts) { if (this.mode !== 'demo' && C.Voice) C.Voice.say(text, opts); }
+    vibrate(ms) { if (this.mode !== 'demo') C.Audio.vibrate(ms); }
 
     startRound() {
       this.round++;
@@ -262,7 +263,7 @@
       this.say('K.O. !', null, 110, '#ff3c3c', 1.5);
       C.Audio.play('ko');
       this.voice('K.O. !', { who: 'announcer', shout: true });
-      C.Audio.vibrate(120);
+      this.vibrate(120);
       this.flash('#ffffff', 0.8);
       this.shake(20);
     }
@@ -375,7 +376,7 @@
       // Le héros crie le nom de son attaque, comme dans les dessins animés
       this.voice(name + (/[!?]$/.test(name) ? '' : ' !'), { who: f.ch.voice || f.ch.id, shout: true });
       C.Audio.play('super');
-      C.Audio.vibrate(ult ? 90 : 40);
+      this.vibrate(ult ? 90 : 40);
       // halo discret : la caméra 3D fait un gros plan sur le héros, il doit rester bien visible
       FX.glow(f.x, f.y - 110, ult ? 300 : 220, f.ch.aura, 24, { alpha: 0.45 });
       this.flash(ult ? '#ffffff' : f.ch.aura, ult ? 0.45 : 0.25);
@@ -575,7 +576,7 @@
         t.parryWin = 0; t.parryCool = 0;
         FX.parry(src.point[0], src.point[1]);
         C.Audio.play('parry');
-        C.Audio.vibrate(30);
+        this.vibrate(30);
         FX.text(t.x, t.y - 230, 'PARADE !', '#9fe8ff', 36, 45);
         t.gainMeter(20);
         t.hitstop = 10;
@@ -663,7 +664,7 @@
       else FX.hitSpark(px, py, dir, big ? 1.4 : h.spark === 'small' ? 0.6 : 1, color);
       C.Audio.play(h.sfx || 'hit_light');
       if (big) { this.shake(7); }
-      if (a.side === 0 || t.side === 0) C.Audio.vibrate(big ? 35 : 15);
+      if (a.side === 0 || t.side === 0) this.vibrate(big ? 35 : 15);
       if (counterHit) FX.text(t.x, t.y - 240, 'CONTRE !', '#ff9a3c', 30, 40);
       if (big || counterHit || t.hp <= 0) this.comicWord(px, py - 50, h, isProj);
       if (C.Store.settings.damageNumbers) FX.text(px + (Math.random() * 20 - 10), py - 30, String(dmg), counterHit ? '#ffb070' : '#fff3c0', 22 + Math.min(14, dmg / 8), 36);

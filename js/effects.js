@@ -129,6 +129,10 @@
   FX.webLine = function (x1, y1, x2, y2, life, zl) {
     add({ t: 'web', x: x1, y: y1, x2, y2, color: '#ffffff', life: life || 8, zl: zl || 0 });
   };
+  // Bandelette de momie tendue entre deux points (fouet, momification)
+  FX.strap = function (x1, y1, x2, y2, life, zl, color) {
+    add({ t: 'strap', x: x1, y: y1, x2, y2, color: color || '#efe4c8', life: life || 6, zl: zl || 0 });
+  };
   FX.speedLine = function (x, y, len, color) {
     add({ t: 'line', x, y, vx: 0, vy: 0, len, color: color || '#fff', life: 8, add: true });
   };
@@ -283,6 +287,22 @@
           ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(p.x2, p.y2); ctx.stroke();
           ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2.2;
           ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(p.x2, p.y2); ctx.stroke();
+          break;
+        }
+        case 'strap': {
+          // ruban de lin : contour sombre, bande claire et plis réguliers
+          const dx = p.x2 - p.x, dy = p.y2 - p.y, len = Math.hypot(dx, dy) || 1;
+          ctx.globalAlpha = Math.min(1, k * 2);
+          ctx.lineCap = 'round';
+          ctx.strokeStyle = '#3a2e1c'; ctx.lineWidth = 10;
+          ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(p.x2, p.y2); ctx.stroke();
+          ctx.strokeStyle = p.color; ctx.lineWidth = 7;
+          ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(p.x2, p.y2); ctx.stroke();
+          ctx.strokeStyle = 'rgba(120,95,60,0.6)'; ctx.lineWidth = 1.5;
+          const nx = -dy / len * 3.5, ny = dx / len * 3.5;
+          ctx.beginPath();
+          for (let d = 10; d < len; d += 14) { const x = p.x + dx * d / len, y = p.y + dy * d / len; ctx.moveTo(x - nx + dx / len * 3, y - ny + dy / len * 3); ctx.lineTo(x + nx - dx / len * 3, y + ny - dy / len * 3); }
+          ctx.stroke();
           break;
         }
         case 'line': {
